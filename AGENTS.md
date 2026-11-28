@@ -41,7 +41,7 @@ openstarter/
 │   ├── shared/            # Constants, validators, utilities, logger, config
 │   └── ui/                # shadcn components + Tailwind; split by platform into ui/{web,mobile}
 │
-└── scripts/               # gen-package scaffolder, desktop runner, shared vitest config
+└── scripts/               # env setup, gen-package scaffolder, desktop runner, shared vitest config
 ```
 
 ## API Architecture (`packages/api/`)
@@ -58,7 +58,7 @@ src/
 │                          # Cloudflare Mailchannels providers (sendEmail)
 ├── middleware/            # Auth, RBAC, plan gating middleware
 ├── schema/                # All Zod validation schemas + domain value vocabularies
-│                          # (mirrors modules/: schema/user.ts, schema/admin/rbac.ts, schema/mcp.ts, ...)
+│                          # (mirrors modules/: schema/user.ts, schema/admin/overview.ts, schema/mcp.ts, ...)
 └── modules/               # Domain modules (routers + services colocated)
     ├── auth/              # Better-Auth engine (server.ts, env, email callbacks, hooks,
     │                      # invite codes, rbac service, types) mounted at /api/auth/*
@@ -66,15 +66,14 @@ src/
     │                      # subscriptions, referral commissioning (billing/referral —
     │                      # distinct from user-facing modules/referral); the mobile
     │                      # client billing (RevenueCat/Superwall) lives in apps/mobile/src/billing
-    ├── config/            # Public config endpoint
     ├── storage/           # Image upload (S3/R2)
     ├── mcp/               # MCP server mounted at /api/mcp (read-only + ticket writes)
     ├── status/            # Health/status endpoint
     ├── user/              # Profile, subscriptions, credits, orders
     ├── admin/             # Admin-only routes
-    │   ├── rbac/          # Role/permission management
     │   ├── analytics/     # Admin metrics
     │   ├── overview/      # User/order/subscription/credit lists, invite codes
+    │   ├── referral/      # Commission config/settle/void, relations
     │   └── tickets/       # Support ticket management
     ├── support/           # User-facing support
     │   ├── tickets/       # Create/reply to support tickets
@@ -84,6 +83,7 @@ src/
     │   ├── blog/          # Published articles list
     │   ├── taxonomy/      # Categories/tags
     │   └── seo/           # SEO data (sitemap, llms.txt)
+    ├── referral/          # User-facing referral (code, relations, commissions)
     └── demo/              # Demo endpoints (notes, private-data)
 ```
 
@@ -125,7 +125,7 @@ import from there; `schema/` never imports back from `modules/`:
   vocabularies born for validation (`PostType`/`POST_TYPE_VALUES`,
   `TICKET_STATUS`/`TICKET_STATUS_VALUES`, ...)
 - `schema/{domain}/{subdomain}.ts` — mirrors sub-domain routers
-  (`schema/content/posts.ts`, `schema/admin/rbac.ts`, `schema/support/tickets.ts`, ...)
+  (`schema/content/posts.ts`, `schema/admin/overview.ts`, `schema/support/tickets.ts`, ...)
 - `schema/mcp.ts` — MCP tool input schemas (`mcpPaginationSchema`,
   ticket/order tools; use plain `z.number()` — MCP args are already
   native JSON — and carry `.describe()` strings for the model)
@@ -153,7 +153,6 @@ import { inviteBatchBody, listQuery } from "../../../schema/admin/overview";
 | **Test coverage**         | `pnpm test:coverage`                                                      |
 | **Type check**            | `pnpm check-types`                                                        |
 | **Database**              | `pnpm db:migrate` (local D1) / `pnpm -F @openstarter/api db:migrate:prod` |
-| **Services**              | `pnpm services:setup` / `services:start` / `services:stop`                |
 
 ## Environment
 
@@ -322,6 +321,6 @@ cloud database (drizzle-kit config lives in `packages/api`).
 | Issue                   | Fix                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------- |
 | Env vars not loaded     | Create `apps/web/.env`; each entry point reads it (see Environment above)             |
-| Module resolution fails | `pnpm clean && pnpm install`                                                          |
+| Module resolution fails | `rm -rf node_modules && pnpm install`                                                 |
 | Type errors in IDE      | `pnpm check-types`; restart TS server                                                 |
 | Tests fail on import    | Verify workspace alias in `tsconfig.json` (check `@openstarter/*` → `packages/*/src`) |

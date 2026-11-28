@@ -112,8 +112,5 @@ jobs:
         uses: rharkor/caching-for-turbo@v1.9
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build Node target
+      - name: Build
         run: pnpm turbo run build ${{ github.event_name == 'pull_request' && '--affected' || '' }}
-      - name: Build Cloudflare target
-        if: github.event_name == 'push'
-        run: pnpm turbo run cf:build --filter=web

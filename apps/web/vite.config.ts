@@ -32,14 +32,6 @@ export default defineConfig({
     port: 3000,
   },
   environments: {
-    client: {
-      resolve: {
-        // The client bundle must never reach server-only modules; keep the
-        // platform builtin unresolvable instead of erroring at build time.
-        // client 包绝不触碰服务端模块；平台内建模块保持不可解析而非构建报错。
-        external: ["cloudflare:workers"],
-      },
-    },
     ssr: {
       build: {
         rolldownOptions: {

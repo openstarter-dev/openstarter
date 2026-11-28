@@ -1,4 +1,8 @@
-import { createInternalRpc } from "@openstarter/api/client/internal";
+// Server-only SEO generators (sitemap, robots, llms.txt) backed by in-process API RPC.
+// 纯服务端 SEO 生成模块（sitemap、robots、llms.txt），通过进程内 API RPC 拉取文章数据。
+import "@tanstack/react-start/server-only";
+
+import { createInternalRpc } from "@openstarter/api/internal";
 import { baseLocale, locales, localizeUrl } from "@openstarter/i18n-web/runtime";
 
 import { BRAND_DESCRIPTION, BRAND_NAME } from "@/lib/branding";
@@ -84,7 +88,7 @@ function urlForLocale(origin: string, path: string, locale: Locale): string {
 
 export async function fetchSeoArticles(): Promise<SeoArticle[]> {
   try {
-    const rpc = await createInternalRpc(INTERNAL_RPC_BASE);
+    const rpc = createInternalRpc(INTERNAL_RPC_BASE);
     const res = await rpc.api.seo.articles.$get();
     if (!res.ok) {
       return [];
@@ -98,7 +102,7 @@ export async function fetchSeoArticles(): Promise<SeoArticle[]> {
 
 export async function fetchSeoArticlesWithContent(): Promise<SeoArticleWithContent[]> {
   try {
-    const rpc = await createInternalRpc(INTERNAL_RPC_BASE);
+    const rpc = createInternalRpc(INTERNAL_RPC_BASE);
     const res = await rpc.api.seo.articles.full.$get();
     if (!res.ok) {
       return [];

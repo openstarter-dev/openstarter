@@ -4,7 +4,8 @@ import { ArrowLeft } from "@openstarter/ui-web/icons";
 
 import { BlogShell } from "@/components/blog/blog-shell";
 import { NotFound } from "@/components/system/not-found";
-import { formatBlogDate, getBlogPostFn } from "@/functions/blog";
+import { getBlogPostFn } from "@/functions/blog";
+import { formatBlogDate } from "@/lib/blog";
 import { Markdown } from "@/lib/markdown";
 import { buildPageHead } from "@/lib/page-head";
 

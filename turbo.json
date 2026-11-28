@@ -59,6 +59,9 @@
     "db:migrate:prod": {
       "cache": false
     },
+    "deploy": {
+      "cache": false
+    },
     "package": {
       "dependsOn": ["build"],
       "cache": false
