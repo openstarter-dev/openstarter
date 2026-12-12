@@ -22,7 +22,9 @@ openstarter is a production-ready full-stack SaaS starter built with:
 ```
 openstarter/
 ├── apps/                  # Client applications
-│   ├── web/               # TanStack Start (SSR, file-based routing)
+│   ├── web/               # TanStack Start (SSR, file-based routing) — hosts the full
+│   │                      # backend in src/api (Hono RPC, Drizzle db layer,
+│   │                      # better-auth, billing, email; mounted at /api/*)
 │   ├── desktop/           # Electron + React
 │   ├── mobile/            # Expo Router (React Native)
 │   ├── extension/         # WXT + React
@@ -30,9 +32,6 @@ openstarter/
 │   └── mini-app/          # Taro (WeChat Mini App)
 │
 ├── packages/              # Shared libraries (published as @openstarter/*)
-│   ├── api/               # Hono RPC backend — hosts the database layer (src/db: Drizzle
-│   │                      # schema, migrations, D1 client) plus better-auth server,
-│   │                      # credits, payment, subscriptions, referral, transactional email
 │   ├── auth/              # Better-Auth clients only (client/{web,native,taro}) + rbac/access
 │   ├── i18n/              # Per-platform i18n
 │   │   ├── web/           # @openstarter/i18n-web (web app + api server-side locale, inlang/Paraglide)
@@ -44,7 +43,7 @@ openstarter/
 └── scripts/               # env setup, gen-package scaffolder, desktop runner, shared vitest config
 ```
 
-## API Architecture (`packages/api/`)
+## API Architecture (`apps/web/src/api/`)
 
 The API is organized as modular domains under `src/modules/`, with each domain following a consistent structure:
 
@@ -146,13 +145,13 @@ import { inviteBatchBody, listQuery } from "../../../schema/admin/overview";
 | ------------------------- | ------------------------------------------------------------------------- |
 | **Install deps**          | `pnpm install`                                                            |
 | **Dev (all/specific)**    | `pnpm dev` / `pnpm --filter web dev`                                      |
-| **Build (all/specific)**  | `pnpm build` / `pnpm --filter api build`                                  |
+| **Build (all/specific)**  | `pnpm build` / `pnpm --filter web build`                                  |
 | **Lint / Format**         | `pnpm lint` / `pnpm format`                                               |
 | **Lint fix / Format fix** | `pnpm lint:fix` / `pnpm format:fix`                                       |
-| **Test (all/specific)**   | `pnpm test` / `pnpm --filter @openstarter/api test`                       |
+| **Test (all/specific)**   | `pnpm test` / `pnpm --filter web test`                                    |
 | **Test coverage**         | `pnpm test:coverage`                                                      |
 | **Type check**            | `pnpm check-types`                                                        |
-| **Database**              | `pnpm db:migrate` (local D1) / `pnpm -F @openstarter/api db:migrate:prod` |
+| **Database**              | `pnpm db:migrate` (local D1) / `pnpm -F web db:migrate:prod`              |
 
 ## Environment
 
@@ -167,19 +166,18 @@ build-time `VITE_*` still come from `.env` via Vite. Vite's `.env.development` /
 
 - `apps/web` — Vite for the client; the server entry (`src/server.ts`, built
   via `@cloudflare/vite-plugin` with `main: @tanstack/react-start/server-entry`)
-  imports `@openstarter/api` directly; api code reads the official Workers
-  `env` (bindings, vars, secrets) from `cloudflare:workers` via
-  `packages/api/src/lib/env.ts` — no manual wiring (the better-auth server in
-  `modules/auth/server.ts` initializes its db adapter at module top level, so
-  the binding must exist regardless of import order). Vite `.env` is loaded for
-  `VITE_*` at build time; runtime vars come from wrangler `vars`/secrets and
-  `.dev.vars` in dev
-- `packages/api` — drizzle-kit configs at the package root (`db:generate`
-  needs no env; `db:migrate:prod` reads CLOUDFLARE_ACCOUNT_ID /
-  CLOUDFLARE_DATABASE_ID / CLOUDFLARE_API_TOKEN injected by CI — see
-  apps/web/.env.production.example); the runtime db client
-  (`src/db/server.ts`) is D1-only: it reads the `DB` binding from the
-  `cloudflare:workers` env (see `src/lib/env.ts`; rolldown cannot resolve
+  imports the in-app Hono backend (`src/api`) directly; api code reads the
+  official Workers `env` (bindings, vars, secrets) from `cloudflare:workers` via
+  `src/api/lib/env.ts` — no manual wiring (the better-auth server in
+  `src/api/modules/auth/server.ts` initializes its db adapter at module top
+  level, so the binding must exist regardless of import order). Vite `.env` is
+  loaded for `VITE_*` at build time; runtime vars come from wrangler
+  `vars`/secrets and `.dev.vars` in dev. Drizzle-kit configs live at the
+  apps/web root (`db:generate` needs no env; `db:migrate:prod` reads
+  CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_DATABASE_ID / CLOUDFLARE_API_TOKEN
+  injected by CI — see apps/web/.env.production.example); the runtime db client
+  (`src/api/db/server.ts`) is D1-only: it reads the `DB` binding from the
+  `cloudflare:workers` env (see `src/api/lib/env.ts`; rolldown cannot resolve
   `cloudflare:*` statically, so the import stays dynamic there)
 - extension / mobile / mini-app — their build entries (`wxt.config.ts`,
   `scripts/env.mjs`, `config/index.ts`)
@@ -197,16 +195,19 @@ Required variables:
 Database: one D1 binding (`DB`) everywhere — web runs in workerd for dev, build
 and deploy (official `@cloudflare/vite-plugin`), so bindings come from
 `wrangler.jsonc` directly. There is no connection-string env key; tests run
-against in-memory miniflare D1 (`src/db/testing`). D1 rejects SQL
+against in-memory miniflare D1 (`src/api/db/testing`). D1 rejects SQL
 `BEGIN`/`SAVEPOINT`, so `db.transaction()` is unavailable — use `db.batch()`
-(atomic) or the `d1Transaction` helper from `src/db/server`. The db layer is
-internal to the api package (no exports subpath) — only api code can import it.
+(atomic) or the `d1Transaction` helper from `src/api/db/server`. The db layer is
+internal to `src/api` (server-only) — only backend code may import it; the
+server-side entries (`src/api/index.ts`, `src/api/internal.ts`,
+`src/api/modules/auth/index.ts`) carry `@tanstack/react-start/server-only`
+guards so client code cannot pull the backend chain into the browser bundle.
 (non-atomic callback, callers stay idempotent).
 
 Extension / mobile / mini-app / cli / desktop read the web app address from
 `apps/web/.env` at build time; `OPENSTARTER_API_URL`
-stays available as an explicit override for CI/deployments. See apps/web,
-packages/api (server-side: better-auth, payment providers, credits, referral)
+stays available as an explicit override for CI/deployments. See apps/web
+(server-side: better-auth, payment providers, credits, referral)
 and packages/auth (client-side) for app-specific env vars.
 
 ## Code Conventions
@@ -229,9 +230,9 @@ The API uses Hono RPC for end-to-end type safety on the web client:
 // Backend: export the Hono app type
 export type AppType = typeof routes;
 
-// Web client: always go through the pre-typed factory in @openstarter/api/client —
+// Web client: always go through the pre-typed factory in @/api/client —
 // never `hc<AppType>` + `import type { AppType }` directly.
-import { hcWithType } from "@openstarter/api/client";
+import { hcWithType } from "@/api/client";
 
 const client = hcWithType(apiBaseUrl);
 
@@ -239,13 +240,13 @@ const client = hcWithType(apiBaseUrl);
 const { data } = await client.api.user.orders.$get({ query: { page: "1" } });
 ```
 
-`@openstarter/api/client` also applies `ApplyGlobalResponse`, so error responses
+`@/api/client` also applies `ApplyGlobalResponse`, so error responses
 (`{ code: -1, message }` on 401/403/404/409/422/500) are typed. The web client uses a
 relative base (`/`) and falls back to an in-process `app.fetch` bridge on the server
 (`apps/web/src/server.ts` + `lib/rpc-bridge.ts`) so SSR loader prefetch carries cookies.
 
-The other clients (extension / mobile / mini-app / cli / desktop) do not depend on
-`@openstarter/api`: each hand-rolls a thin in-app fetch layer (`{ get, post }` returning
+The other clients (extension / mobile / mini-app / cli / desktop) do not share
+the web backend: each hand-rolls a thin in-app fetch layer (`{ get, post }` returning
 the raw response, plus local response types and `{ code, message, data }` envelope
 unwrapping) — see `apps/mobile/src/lib/api.ts`, `apps/extension/src/lib/api.ts`,
 `apps/mini-app/src/services/client.ts`, `apps/cli/src/lib/api-client.ts`,
@@ -253,8 +254,8 @@ unwrapping) — see `apps/mobile/src/lib/api.ts`, `apps/extension/src/lib/api.ts
 
 ### Better-Auth
 
-- Server setup in `packages/api/src/modules/auth/server.ts` (betterAuth() runs
-  at module top level; the api package is the sole db consumer)
+- Server setup in `apps/web/src/api/modules/auth/server.ts` (betterAuth() runs
+  at module top level; `src/api` is the sole db consumer)
 - Web client in `packages/auth/src/client/web.ts` (uses fetch/cookies)
 - Mobile client in `packages/auth/src/client/native.ts` (@better-auth/expo);
   Taro client in `packages/auth/src/client/taro.ts`
@@ -268,7 +269,7 @@ unwrapping) — see `apps/mobile/src/lib/api.ts`, `apps/extension/src/lib/api.ts
 - `order` — one-time purchases
 - `subscription` — recurring (lifecycle: active → canceled → expired)
 - `credit` — points with expiration + consumption history (FIFO)
-- Webhook handlers in `packages/api/src/modules/billing/payment/`
+- Webhook handlers in `apps/web/src/api/modules/billing/payment/`
 
 ## Recent Optimizations (Phase 2 & 3)
 
@@ -291,13 +292,13 @@ unwrapping) — see `apps/mobile/src/lib/api.ts`, `apps/extension/src/lib/api.ts
 
 - **Unit tests** — colocated as `.test.ts` next to source
 - **Property tests** — property tests are colocated as `*.property.test.ts` next to the source they cover, written as plain parameterized tests (no extra libraries)
-- **Coverage** — CI runs `turbo run test:coverage` (single pass, no separate test job). Repo-level thresholds live in the root `vitest.config.ts` and are intentionally low today (they gate against gross regressions, not a quality bar); the long-term goal is 80%+ for critical paths (auth, billing, api — all three suites run in the `packages/api` vitest project since the auth-server/billing-web merge). UI-component packages (e.g. `packages/ui/web`) are included in the aggregate but largely untested — exclude or test before raising thresholds.
+- **Coverage** — CI runs `turbo run test:coverage` (single pass, no separate test job). Repo-level thresholds live in the root `vitest.config.ts` and are intentionally low today (they gate against gross regressions, not a quality bar); the long-term goal is 80%+ for critical paths (auth, billing, api — all three suites run in the web app's `api` vitest project since the auth-server/billing-web merge). UI-component packages (e.g. `packages/ui/web`) are included in the aggregate but largely untested — exclude or test before raising thresholds.
 - **docs/** is git-ignored (local-only notes; operations plans included). Do not expect it in CI or a fresh clone.
 
 Run specific test:
 
 ```bash
-pnpm --filter @openstarter/api test -- path/to/test.test.ts
+pnpm --filter web test -- src/api/modules/status/status.test.ts
 ```
 
 ## Deployment
@@ -314,7 +315,7 @@ Apps share one Hono backend at `/api/*`. Deploy patterns:
 Database migrations: drizzle-kit only generates SQL (`db:generate`); applying
 runs through wrangler — `pnpm db:migrate` (`wrangler d1 migrations apply DB
 --local`) locally and `db:migrate:prod` (drizzle-kit d1-http) against the
-cloud database (drizzle-kit config lives in `packages/api`).
+cloud database (drizzle-kit config lives in `apps/web`).
 
 ## Troubleshooting
 
