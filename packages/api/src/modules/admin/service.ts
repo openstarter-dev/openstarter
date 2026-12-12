@@ -1,7 +1,8 @@
 import type { Credit, Order, Subscription, User } from "../../db/schema";
 import { credit, order, subscription, user } from "../../db/schema";
 import { db } from "../../db/server";
-import { and, count, desc, eq, isNull, like, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { containsLike } from "../../lib/sql";
 
 export interface AdminListParams {
   page: number;
@@ -22,7 +23,7 @@ function offsetOf(page: number, pageSize: number): number {
 export async function listUsers(params: AdminListParams): Promise<AdminListResult<User>> {
   const { page, pageSize, search } = params;
   const database = db();
-  const where = search ? like(user.email, `%${search}%`) : undefined;
+  const where = search ? containsLike(user.email, search) : undefined;
 
   const [items, totalRows] = await Promise.all([
     database

@@ -7,9 +7,11 @@ import { rateLimit } from "./rate-limit";
 const state = vi.hoisted(() => ({
   database: undefined as Record<string, unknown> | undefined,
   nodeEnv: "production",
+  trustProxyHeaders: false,
 }));
 
 vi.mock("../lib/env", () => ({
+  readBooleanEnv: vi.fn(() => state.trustProxyHeaders),
   readEnv: vi.fn(() => state.nodeEnv),
 }));
 
@@ -96,6 +98,7 @@ afterEach(() => {
   randomSpy?.mockRestore();
   vi.useRealTimers();
   state.nodeEnv = "production";
+  state.trustProxyHeaders = false;
   state.database = undefined;
   vi.mocked(logger.warn).mockClear();
 });
@@ -184,6 +187,19 @@ describe("rate limit middleware", () => {
 
     expect(response.status).toBe(200);
     expect(database.valuesRows[0]?.key).toBe("api:scope-e:ip:203.0.113.9");
+  });
+
+  it("生产环境默认忽略客户端伪造的 x-forwarded-for 头", async () => {
+    const database = makeDatabase();
+    state.database = database as unknown as Record<string, unknown>;
+
+    const response = await buildApp(
+      rateLimit({ max: 20, scope: "scope-f", windowSec: 60 }),
+      okHandler,
+    ).request("/limited", { headers: { "x-forwarded-for": "198.51.100.7" } });
+
+    expect(response.status).toBe(200);
+    expect(database.insert).not.toHaveBeenCalled();
   });
 
   it("存储异常时 fail-open 放行并记录告警", async () => {
