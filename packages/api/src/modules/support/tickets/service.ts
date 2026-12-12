@@ -1,8 +1,9 @@
 import { type Ticket, ticket, type TicketMessage, ticketMessage, user } from "../../../db/schema";
-import { d1Transaction, db } from "../../../db/server";
+import { db } from "../../../db/server";
 import { getUuid } from "@openstarter/shared/id";
-import { and, asc, count, desc, eq, inArray, like, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 
+import { containsLike } from "../../../lib/sql";
 import {
   TICKET_ROLE,
   TICKET_STATUS,
@@ -145,46 +146,61 @@ export async function getTicketMessages(ticketId: string): Promise<TicketMessage
   }));
 }
 
+// Fetch only the newest admin reply per ticket via SQLite ROW_NUMBER() window function.
+// 使用 SQLite 窗口函数仅查询每张工单最新 1 条管理员回复，避免拉取全部历史消息正文。
 async function getLatestAdminReplies(ticketIds: string[]): Promise<Map<string, string>> {
   const latest = new Map<string, string>();
   if (ticketIds.length === 0) {
     return latest;
   }
 
-  const rows = await db()
+  const database = db();
+  const ranked = database
     .select({
       ticketId: ticketMessage.ticketId,
       content: ticketMessage.content,
+      rn: sql<number>`row_number() over (partition by ${ticketMessage.ticketId} order by ${ticketMessage.createdAt} desc)`.as(
+        "rn",
+      ),
     })
     .from(ticketMessage)
     .where(
       and(inArray(ticketMessage.ticketId, ticketIds), eq(ticketMessage.role, TICKET_ROLE.ADMIN)),
     )
-    .orderBy(desc(ticketMessage.createdAt));
+    .as("ranked");
+
+  const rows = await database
+    .select({
+      ticketId: ranked.ticketId,
+      content: ranked.content,
+    })
+    .from(ranked)
+    .where(eq(ranked.rn, 1));
 
   for (const row of rows) {
-    if (!latest.has(row.ticketId)) {
-      latest.set(row.ticketId, row.content);
-    }
+    latest.set(row.ticketId, row.content);
   }
   return latest;
 }
 
-export function createTicket(params: CreateTicketParams): Promise<Ticket> {
+// Create ticket and its opening message atomically in one D1 db.batch() call.
+// 通过单次 D1 db.batch() 原子创建工单及其首条消息，消除部分写入与多余回查 RTT。
+export async function createTicket(params: CreateTicketParams): Promise<Ticket> {
   const ticketId = getUuid();
   const now = new Date();
+  const createdTicket: Ticket = {
+    id: ticketId,
+    userId: params.userId,
+    title: params.title,
+    status: TICKET_STATUS.OPEN,
+    createdAt: now,
+    updatedAt: now,
+  };
 
-  return d1Transaction(db(), async (tx) => {
-    await tx.insert(ticket).values({
-      id: ticketId,
-      userId: params.userId,
-      title: params.title,
-      status: TICKET_STATUS.OPEN,
-      createdAt: now,
-      updatedAt: now,
-    });
-
-    await tx.insert(ticketMessage).values({
+  const database = db();
+  await database.batch([
+    database.insert(ticket).values(createdTicket),
+    database.insert(ticketMessage).values({
       id: getUuid(),
       ticketId,
       userId: params.userId,
@@ -192,47 +208,38 @@ export function createTicket(params: CreateTicketParams): Promise<Ticket> {
       content: params.content,
       attachments: JSON.stringify(params.attachments ?? []),
       createdAt: now,
-    });
+    }),
+  ]);
 
-    const [created] = await tx.select().from(ticket).where(eq(ticket.id, ticketId)).limit(1);
-    if (!created) {
-      throw new Error("Failed to load ticket after creation");
-    }
-    return created;
-  });
+  return createdTicket;
 }
 
-export function addMessage(params: AddMessageParams): Promise<TicketMessage> {
+// Append a reply message and update ticket status atomically in one D1 db.batch() call.
+// 通过单次 D1 db.batch() 原子写入工单回复并更新工单状态与时间戳。
+export async function addMessage(params: AddMessageParams): Promise<TicketMessage> {
   const messageId = getUuid();
   const now = new Date();
   const nextStatus = params.role === TICKET_ROLE.ADMIN ? TICKET_STATUS.REPLIED : TICKET_STATUS.OPEN;
+  const createdMessage: TicketMessage = {
+    id: messageId,
+    ticketId: params.ticketId,
+    userId: params.userId,
+    role: params.role,
+    content: params.content,
+    attachments: JSON.stringify(params.attachments ?? []),
+    createdAt: now,
+  };
 
-  return d1Transaction(db(), async (tx) => {
-    await tx.insert(ticketMessage).values({
-      id: messageId,
-      ticketId: params.ticketId,
-      userId: params.userId,
-      role: params.role,
-      content: params.content,
-      attachments: JSON.stringify(params.attachments ?? []),
-      createdAt: now,
-    });
-
-    await tx
+  const database = db();
+  await database.batch([
+    database.insert(ticketMessage).values(createdMessage),
+    database
       .update(ticket)
       .set({ status: nextStatus, updatedAt: now })
-      .where(eq(ticket.id, params.ticketId));
+      .where(eq(ticket.id, params.ticketId)),
+  ]);
 
-    const [created] = await tx
-      .select()
-      .from(ticketMessage)
-      .where(eq(ticketMessage.id, messageId))
-      .limit(1);
-    if (!created) {
-      throw new Error("Failed to load ticket message after creation");
-    }
-    return created;
-  });
+  return createdMessage;
 }
 
 export async function updateTicketStatus(
@@ -254,19 +261,23 @@ export async function listUserTickets(
     conditions.push(eq(ticket.status, params.status));
   }
   if (params.search) {
-    conditions.push(like(ticket.title, `%${params.search}%`));
+    conditions.push(containsLike(ticket.title, params.search));
   }
   const where = and(...conditions);
 
-  const [totalRow] = await db().select({ value: count() }).from(ticket).where(where);
-
-  const rows = await db()
-    .select()
-    .from(ticket)
-    .where(where)
-    .orderBy(desc(ticket.updatedAt))
-    .limit(pageSize)
-    .offset((page - 1) * pageSize);
+  const database = db();
+  // Run count and page query in parallel to cut one D1 round-trip.
+  // 并行执行总数统计与分页列表查询，减少一次 D1 往返延迟。
+  const [[totalRow], rows] = await Promise.all([
+    database.select({ value: count() }).from(ticket).where(where),
+    database
+      .select()
+      .from(ticket)
+      .where(where)
+      .orderBy(desc(ticket.updatedAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+  ]);
 
   const replies = await getLatestAdminReplies(rows.map((row) => row.id));
   const items = rows.map((row) => ({
@@ -286,11 +297,10 @@ export async function listAllTickets(params: ListAllTicketsParams): Promise<List
     conditions.push(eq(ticket.status, params.status));
   }
   if (params.search) {
-    const term = `%${params.search}%`;
     const searchCondition = or(
-      like(ticket.title, term),
-      like(user.email, term),
-      like(user.name, term),
+      containsLike(ticket.title, params.search),
+      containsLike(user.email, params.search),
+      containsLike(user.name, params.search),
     );
     if (searchCondition) {
       conditions.push(searchCondition);
@@ -298,30 +308,32 @@ export async function listAllTickets(params: ListAllTicketsParams): Promise<List
   }
   const where = conditions.length > 0 ? and(...conditions) : undefined;
 
-  const [totalRow] = await db()
-    .select({ value: count() })
-    .from(ticket)
-    .leftJoin(user, eq(ticket.userId, user.id))
-    .where(where);
-
-  const rows = await db()
-    .select({
-      id: ticket.id,
-      userId: ticket.userId,
-      title: ticket.title,
-      status: ticket.status,
-      createdAt: ticket.createdAt,
-      updatedAt: ticket.updatedAt,
-      userName: user.name,
-      userEmail: user.email,
-      userAvatar: user.image,
-    })
-    .from(ticket)
-    .leftJoin(user, eq(ticket.userId, user.id))
-    .where(where)
-    .orderBy(desc(ticket.updatedAt))
-    .limit(pageSize)
-    .offset((page - 1) * pageSize);
+  const database = db();
+  const [[totalRow], rows] = await Promise.all([
+    database
+      .select({ value: count() })
+      .from(ticket)
+      .leftJoin(user, eq(ticket.userId, user.id))
+      .where(where),
+    database
+      .select({
+        id: ticket.id,
+        userId: ticket.userId,
+        title: ticket.title,
+        status: ticket.status,
+        createdAt: ticket.createdAt,
+        updatedAt: ticket.updatedAt,
+        userName: user.name,
+        userEmail: user.email,
+        userAvatar: user.image,
+      })
+      .from(ticket)
+      .leftJoin(user, eq(ticket.userId, user.id))
+      .where(where)
+      .orderBy(desc(ticket.updatedAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+  ]);
 
   const replies = await getLatestAdminReplies(rows.map((row) => row.id));
   const items = rows.map((row) => ({
