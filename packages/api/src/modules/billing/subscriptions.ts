@@ -53,13 +53,17 @@ export type CreateSubscriptionParams = {
   paymentProductId?: string;
   paymentUserId?: string;
 
+  // When true, ignore conflicts on subscriptionNo for idempotent webhook retries.
+  // 为 true 时按 subscriptionNo 忽略冲突，防止 Webhook 重试产生重复订阅。
+  idempotent?: boolean;
+
   tx?: BillingTransaction;
 };
 
-export async function createSubscription(
-  params: CreateSubscriptionParams,
-): Promise<NewSubscription> {
-  const record: NewSubscription = {
+// Build a normalized subscription row reusable by both single inserts and db.batch().
+// 构造标准化的订阅记录，供单条写入与 db.batch() 原子批处理复用。
+export function buildSubscriptionRecord(params: CreateSubscriptionParams): NewSubscription {
+  return {
     id: getUuid(),
     subscriptionNo: params.subscriptionNo ?? getSnowId(),
     userId: params.userId,
@@ -85,11 +89,21 @@ export async function createSubscription(
     paymentProductId: params.paymentProductId ?? null,
     paymentUserId: params.paymentUserId ?? null,
   };
+}
 
-  if (params.tx) {
-    await params.tx.insert(subscription).values(record);
+export async function createSubscription(
+  params: CreateSubscriptionParams,
+): Promise<NewSubscription> {
+  const record = buildSubscriptionRecord(params);
+  const database = params.tx ?? db();
+
+  if (params.idempotent) {
+    await database
+      .insert(subscription)
+      .values(record)
+      .onConflictDoNothing({ target: subscription.subscriptionNo });
   } else {
-    await db().insert(subscription).values(record);
+    await database.insert(subscription).values(record);
   }
   return record;
 }
@@ -172,6 +186,9 @@ export type RenewSubscriptionParams = {
   userEmail?: string;
   creditsAmount?: number | null;
   creditsValidDays?: number | null;
+  // Deterministic idempotency key for renewal credits to avoid duplicate grants on retry.
+  // 续费积分的确定性幂等流水号，防止 Webhook 重试重复发放积分。
+  creditTransactionNo?: string;
 };
 
 export type RenewSubscriptionResult = {
@@ -205,6 +222,8 @@ export async function renewSubscription(
     subscriptionNo: params.subscriptionNo,
     description: RENEWAL_CREDIT_DESCRIPTION,
     expiresAt,
+    transactionNo: params.creditTransactionNo,
+    idempotent: Boolean(params.creditTransactionNo),
   });
 
   return { subscription: updated, grantedCredit };

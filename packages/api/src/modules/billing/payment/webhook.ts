@@ -1,12 +1,14 @@
-import { type NewOrder, order } from "../../../db/schema";
-import { d1Transaction, db } from "../../../db/server";
+import { credit, type NewOrder, order, subscription } from "../../../db/schema";
+import { db } from "../../../db/server";
 import { getUniSeq, getUuid } from "@openstarter/shared/id";
+import type { BatchItem } from "drizzle-orm/batch";
 import { and, eq, inArray, isNull, or, type SQL } from "drizzle-orm";
-import { calculateCreditExpirationTime, CreditTransactionScene, grant } from "../credits";
+import { invalidateUserPlan } from "../../auth/invite-codes/service";
+import { buildGrantRecord, calculateCreditExpirationTime, CreditTransactionScene } from "../credits";
 import { recordCommission } from "../referral/service";
 import {
+  buildSubscriptionRecord,
   cancelSubscription,
-  createSubscription,
   findByProviderSubscriptionId,
   renewSubscription,
   type UpdateSubscription,
@@ -98,45 +100,51 @@ export async function handleCheckoutSuccess(
     return;
   }
 
-  let claimed: { id: string; previousStatus: typeof order.$inferSelect.status } | undefined;
+  const database = db();
+  const [existingOrder] = await database.select().from(order).where(condition).limit(1);
+  if (!existingOrder) {
+    return;
+  }
 
-  await d1Transaction(db(), async (tx) => {
-    const [existingOrder] = await tx.select().from(order).where(condition).limit(1);
-    if (!existingOrder) {
-      return;
-    }
+  if (
+    existingOrder.status !== OrderStatus.CREATED &&
+    existingOrder.status !== OrderStatus.PENDING
+  ) {
+    return;
+  }
 
-    if (
-      existingOrder.status !== OrderStatus.CREATED &&
-      existingOrder.status !== OrderStatus.PENDING
-    ) {
-      return;
-    }
+  // Atomically claim the order before writing subscription/credits to guard against concurrent retries.
+  // 先用条件更新原子抢占订单处理权，避免并发 Webhook 重复执行履约逻辑。
+  const [won] = await database
+    .update(order)
+    .set({ status: OrderStatus.PAID })
+    .where(
+      and(
+        eq(order.id, existingOrder.id),
+        inArray(order.status, [OrderStatus.CREATED, OrderStatus.PENDING]),
+      ),
+    )
+    .returning({ id: order.id });
+  if (!won) {
+    return;
+  }
 
-    const [won] = await tx
-      .update(order)
-      .set({ status: OrderStatus.PAID })
-      .where(
-        and(
-          eq(order.id, existingOrder.id),
-          inArray(order.status, [OrderStatus.CREATED, OrderStatus.PENDING]),
-        ),
-      )
-      .returning({ id: order.id });
-    if (!won) {
-      return;
-    }
-    claimed = { id: existingOrder.id, previousStatus: existingOrder.status };
-
+  const previousStatus = existingOrder.status;
+  try {
     const { paymentInfo, subscriptionInfo } = session;
+    const statements: BatchItem<"sqlite">[] = [];
 
+    // Use deterministic idempotency keys and submit subscription + credit + order update in one atomic D1 batch.
+    // 使用确定性幂等键，并将订阅创建、积分发放与订单回写合并为单次 D1 db.batch() 原子提交。
     let subscriptionNo: string | undefined;
     if (subscriptionInfo && session.subscriptionId) {
-      const created = await createSubscription({
+      subscriptionNo = `sub:${existingOrder.orderNo}`;
+      const subRecord = buildSubscriptionRecord({
         userId: existingOrder.userId,
         userEmail: existingOrder.userEmail ?? existingOrder.paymentEmail ?? undefined,
         paymentProvider: provider,
         subscriptionId: session.subscriptionId,
+        subscriptionNo,
         status: subscriptionInfo.status ?? SubscriptionStatus.ACTIVE,
         subscriptionResult: JSON.stringify(session.subscriptionResult),
         productId: existingOrder.productId ?? undefined,
@@ -155,9 +163,13 @@ export async function handleCheckoutSuccess(
         creditsValidDays: existingOrder.creditsValidDays ?? undefined,
         paymentProductId: existingOrder.paymentProductId ?? undefined,
         paymentUserId: paymentInfo?.paymentUserId ?? undefined,
-        tx,
       });
-      subscriptionNo = created.subscriptionNo;
+      statements.push(
+        database
+          .insert(subscription)
+          .values(subRecord)
+          .onConflictDoNothing({ target: subscription.subscriptionNo }),
+      );
     }
 
     if (existingOrder.creditsAmount && existingOrder.creditsAmount > 0) {
@@ -165,7 +177,7 @@ export async function handleCheckoutSuccess(
         creditsValidDays: existingOrder.creditsValidDays ?? 0,
         currentPeriodEnd: subscriptionInfo?.currentPeriodEnd,
       });
-      await grant({
+      const creditRecord = buildGrantRecord({
         userId: existingOrder.userId,
         userEmail: existingOrder.userEmail ?? undefined,
         credits: existingOrder.creditsAmount,
@@ -175,51 +187,66 @@ export async function handleCheckoutSuccess(
             : CreditTransactionScene.PAYMENT,
         orderNo: existingOrder.orderNo,
         subscriptionNo,
+        transactionNo: `order-credit:${existingOrder.orderNo}`,
         expiresAt,
-        tx,
       });
+      statements.push(
+        database
+          .insert(credit)
+          .values(creditRecord)
+          .onConflictDoNothing({ target: credit.transactionNo }),
+      );
     }
 
-    await tx
-      .update(order)
-      .set({
-        status: OrderStatus.PAID,
-        paymentResult: JSON.stringify(session.paymentResult),
-        paymentAmount: paymentInfo?.paymentAmount ?? null,
-        paymentCurrency: paymentInfo?.paymentCurrency ?? null,
-        paymentEmail: paymentInfo?.paymentEmail ?? null,
-        paidAt: paymentInfo?.paidAt ?? new Date(),
-        transactionId: paymentInfo?.transactionId ?? null,
-        invoiceId: paymentInfo?.invoiceId ?? null,
-        invoiceUrl: paymentInfo?.invoiceUrl ?? null,
-        paymentUserName: paymentInfo?.paymentUserName ?? null,
-        paymentUserId: paymentInfo?.paymentUserId ?? null,
-        discountCode: paymentInfo?.discountCode ?? null,
-        discountAmount: paymentInfo?.discountAmount ?? null,
-        subscriptionNo: subscriptionNo ?? null,
-        subscriptionId: session.subscriptionId ?? null,
-        subscriptionResult: session.subscriptionResult
-          ? JSON.stringify(session.subscriptionResult)
-          : null,
-      })
-      .where(eq(order.id, existingOrder.id));
+    statements.push(
+      database
+        .update(order)
+        .set({
+          status: OrderStatus.PAID,
+          paymentResult: JSON.stringify(session.paymentResult),
+          paymentAmount: paymentInfo?.paymentAmount ?? null,
+          paymentCurrency: paymentInfo?.paymentCurrency ?? null,
+          paymentEmail: paymentInfo?.paymentEmail ?? null,
+          paidAt: paymentInfo?.paidAt ?? new Date(),
+          transactionId: paymentInfo?.transactionId ?? null,
+          invoiceId: paymentInfo?.invoiceId ?? null,
+          invoiceUrl: paymentInfo?.invoiceUrl ?? null,
+          paymentUserName: paymentInfo?.paymentUserName ?? null,
+          paymentUserId: paymentInfo?.paymentUserId ?? null,
+          discountCode: paymentInfo?.discountCode ?? null,
+          discountAmount: paymentInfo?.discountAmount ?? null,
+          subscriptionNo: subscriptionNo ?? null,
+          subscriptionId: session.subscriptionId ?? null,
+          subscriptionResult: session.subscriptionResult
+            ? JSON.stringify(session.subscriptionResult)
+            : null,
+        })
+        .where(eq(order.id, existingOrder.id)),
+    );
 
-    await recordCommission(tx, {
+    const [firstStmt, ...restStmts] = statements;
+    if (firstStmt) {
+      await database.batch([firstStmt, ...restStmts]);
+    }
+
+    // Evict cached plan immediately so newly subscribed users gain member access without waiting 30s.
+    // 立即失效套餐内存缓存，避免新开通会员在 30s 内被误判无权限。
+    invalidateUserPlan(existingOrder.userId);
+
+    await recordCommission(database, {
       orderNo: existingOrder.orderNo,
       paymentAmount: paymentInfo?.paymentAmount ?? null,
       paymentCurrency: paymentInfo?.paymentCurrency ?? null,
       userId: existingOrder.userId,
     });
-  }).catch(async (error: unknown) => {
-    if (claimed) {
-      await db()
-        .update(order)
-        .set({ status: claimed.previousStatus })
-        .where(eq(order.id, claimed.id))
-        .catch(() => undefined);
-    }
+  } catch (error: unknown) {
+    await database
+      .update(order)
+      .set({ status: previousStatus })
+      .where(eq(order.id, existingOrder.id))
+      .catch(() => undefined);
     throw error;
-  });
+  }
 }
 
 async function markOrderFailedIfPending(session: PaymentSession, condition: SQL): Promise<void> {
@@ -313,7 +340,16 @@ export async function handleSubscriptionRenewal(
     paymentUserName: paymentInfo?.paymentUserName ?? null,
     paymentUserId: paymentInfo?.paymentUserId ?? null,
   };
-  await db().insert(order).values(renewalOrder);
+  // Rely on partial unique index uq_order_transaction_provider to atomically deduplicate concurrent renewal webhooks.
+  // 借助部分唯一索引 uq_order_transaction_provider 原子去重，防止并发续费 Webhook 重复建单与发双倍积分。
+  const inserted = await db()
+    .insert(order)
+    .values(renewalOrder)
+    .onConflictDoNothing()
+    .returning({ id: order.id });
+  if (inserted.length === 0) {
+    return;
+  }
 
   await recordCommission(db(), {
     orderNo: renewalOrder.orderNo,
@@ -330,7 +366,12 @@ export async function handleSubscriptionRenewal(
     currentPeriodEnd: info.currentPeriodEnd,
     creditsAmount: existingSub.creditsAmount,
     creditsValidDays: existingSub.creditsValidDays,
+    creditTransactionNo: transactionId
+      ? `renewal-credit:${provider}:${transactionId}`
+      : `renewal-credit:${renewalOrder.orderNo}`,
   });
+
+  invalidateUserPlan(existingSub.userId);
 }
 
 export async function handleSubscriptionUpdated(
@@ -363,6 +404,7 @@ export async function handleSubscriptionUpdated(
     update.status = info.status;
   }
   await updateBySubscriptionNo(existingSub.subscriptionNo, update);
+  invalidateUserPlan(existingSub.userId);
 }
 
 export async function handleSubscriptionCanceled(
@@ -390,4 +432,5 @@ export async function handleSubscriptionCanceled(
     canceledReason: info.canceledReason,
     canceledReasonType: info.canceledReasonType,
   });
+  invalidateUserPlan(existingSub.userId);
 }

@@ -127,7 +127,7 @@ export async function recordCommission(
 
     return { commissionId: id };
   } catch (err) {
-    logger.warn("[referral] 记账旁路失败（订单号 %s）：", paidOrder.orderNo, err);
+    logger.warn("[referral] commission sidecar write failed (orderNo=%s):", paidOrder.orderNo, err);
     return { reason: "error", skipped: true };
   }
 }

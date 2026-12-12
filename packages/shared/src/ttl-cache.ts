@@ -1,6 +1,7 @@
 export interface TtlCache<V> {
   get(key: string): V | undefined;
   set(key: string, value: V): void;
+  delete(key: string): void;
   wrap(key: string, loader: () => Promise<V>): Promise<V>;
   readonly size: number;
   clear(): void;
@@ -46,6 +47,10 @@ export function createTtlCache<V>(options: { ttlMs: number; maxEntries?: number 
     }
   }
 
+  function deleteKey(key: string): void {
+    entries.delete(key);
+  }
+
   async function wrap(key: string, loader: () => Promise<V>): Promise<V> {
     const cached = get(key);
     if (cached !== undefined) {
@@ -59,6 +64,7 @@ export function createTtlCache<V>(options: { ttlMs: number; maxEntries?: number 
   return {
     get,
     set,
+    delete: deleteKey,
     wrap,
     get size() {
       return entries.size;

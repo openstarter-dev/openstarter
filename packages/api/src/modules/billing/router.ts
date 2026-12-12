@@ -13,7 +13,6 @@ import {
 } from "./service";
 
 const PROVIDER_UNAVAILABLE_STATUS = 400;
-const UNAUTHORIZED = 401;
 const UNKNOWN_PRODUCT_STATUS = 400;
 
 export const billingRouter = new Hono()
@@ -56,5 +55,5 @@ export const billingRouter = new Hono()
 
     return result.ok
       ? c.json(respData({ received: true }))
-      : c.json(respErr(result.message), UNAUTHORIZED);
+      : c.json(respErr(result.message), result.status);
   });

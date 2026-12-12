@@ -169,6 +169,7 @@ async function redeemWithSqliteBatch(params: {
     .where(eq(userInvite.userId, params.userId))
     .limit(1);
   if (stored) {
+    invalidateUserPlan(params.userId);
     return { ok: true, trialEndsAt: stored.trialEndsAt };
   }
 
@@ -261,4 +262,10 @@ export async function getUserPlan(userId: string): Promise<UserPlanResult> {
     return computeUserPlan(userId);
   }
   return planCache.wrap(userId, () => computeUserPlan(userId));
+}
+
+// Evict a user's cached plan immediately after billing or invite-code state changes.
+// 在订阅变更或兑换邀请码后主动失效该用户的套餐内存缓存，避免 30s 权限延迟。
+export function invalidateUserPlan(userId: string): void {
+  planCache.delete(userId);
 }

@@ -104,7 +104,9 @@ export async function startCheckout(params: StartCheckoutParams): Promise<Checko
   }
 }
 
-export type WebhookResult = { message: string; ok: false } | { ok: true };
+export type WebhookResult =
+  | { message: string; ok: false; status: 400 | 401 | 500 }
+  | { ok: true };
 
 export async function processPaymentWebhook(
   providerName: string,
@@ -114,7 +116,7 @@ export async function processPaymentWebhook(
   const provider = manager.getProvider(providerName);
   if (!provider) {
     logger.warn(`[webhook] provider unavailable, rejecting callback: ${providerName}`);
-    return { message: "unauthorized", ok: false };
+    return { message: "unauthorized", ok: false, status: 401 };
   }
 
   let event: PaymentEvent;
@@ -126,10 +128,22 @@ export async function processPaymentWebhook(
         error instanceof Error ? error.message : String(error)
       }`,
     );
-    return { message: "invalid webhook signature", ok: false };
+    return { message: "invalid webhook signature", ok: false, status: 401 };
   }
 
-  await handlePaymentEvent(event, providerName);
+  try {
+    await handlePaymentEvent(event, providerName);
+  } catch (error) {
+    // Return 500 on transient processing errors so payment providers schedule automatic retries.
+    // 事件处理出现瞬时内部异常时返回 500，确保支付渠道正常触发自动重试而非误判鉴权失败。
+    logger.error(
+      `[webhook] event handling failed: ${providerName} - ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+    return { message: "webhook processing failed", ok: false, status: 500 };
+  }
+
   return { ok: true };
 }
 
@@ -140,16 +154,27 @@ export async function processRevenueCatWebhook(request: Request): Promise<Webhoo
   const secret = readEnv("REVENUECAT_WEBHOOK_SECRET");
   if (!(readBooleanEnv("REVENUECAT_ENABLED", false) && secret)) {
     logger.warn("[webhook] revenuecat disabled or secret missing, rejecting callback");
-    return { message: "unauthorized", ok: false };
+    return { message: "unauthorized", ok: false, status: 401 };
   }
 
   if (!verifyRevenueCatWebhook({ rawBody, secret, signature })) {
     logger.warn("[webhook] revenuecat signature verification failed");
-    return { message: "invalid webhook signature", ok: false };
+    return { message: "invalid webhook signature", ok: false, status: 401 };
+  }
+
+  let payload: Parameters<typeof mapRevenueCatEvent>[0];
+  try {
+    payload = JSON.parse(rawBody) as Parameters<typeof mapRevenueCatEvent>[0];
+  } catch (error) {
+    logger.warn(
+      `[webhook] revenuecat invalid json payload: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+    return { message: "invalid webhook payload", ok: false, status: 400 };
   }
 
   try {
-    const payload = JSON.parse(rawBody) as Parameters<typeof mapRevenueCatEvent>[0];
     await mapRevenueCatEvent(payload);
   } catch (error) {
     logger.error(
@@ -157,7 +182,7 @@ export async function processRevenueCatWebhook(request: Request): Promise<Webhoo
         error instanceof Error ? error.message : String(error)
       }`,
     );
-    throw error;
+    return { message: "webhook processing failed", ok: false, status: 500 };
   }
 
   return { ok: true };

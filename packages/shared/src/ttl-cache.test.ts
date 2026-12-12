@@ -95,6 +95,16 @@ describe("createTtlCache", () => {
     expect(cache.get("c")).toBe(3);
   });
 
+  it("delete 按 key 精确移除条目，不影响其他 key", () => {
+    const cache = createTtlCache<number>({ ttlMs: 1000 });
+    cache.set("a", 1);
+    cache.set("b", 2);
+    cache.delete("a");
+    expect(cache.get("a")).toBeUndefined();
+    expect(cache.get("b")).toBe(2);
+    expect(cache.size).toBe(1);
+  });
+
   it("clear 清空全部条目", () => {
     const cache = createTtlCache<number>({ ttlMs: 1000 });
     cache.set("a", 1);

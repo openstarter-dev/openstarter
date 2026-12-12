@@ -1,6 +1,7 @@
 import { type Credit, credit, type NewCredit } from "../../db/schema";
 import { type Database, d1Transaction, db } from "../../db/server";
 import { getSnowId, getUuid } from "@openstarter/shared/id";
+import type { BatchItem } from "drizzle-orm/batch";
 import { and, asc, desc, eq, gt, gte, isNotNull, isNull, ne, or, sql, sum } from "drizzle-orm";
 
 import { readBooleanEnv, readEnv, readIntEnv } from "../../lib/env";
@@ -56,6 +57,9 @@ export interface GrantCreditsParams {
   credits: number;
   description?: string;
   expiresAt?: Date | null;
+  // When true, ignore conflicts on transactionNo for idempotent webhook/retry grants.
+  // 为 true 时按 transactionNo 忽略冲突，保证 Webhook 重试发放积分幂等。
+  idempotent?: boolean;
   orderNo?: string;
   scene?: string;
   subscriptionNo?: string;
@@ -67,8 +71,10 @@ export interface GrantCreditsParams {
   userId: string;
 }
 
-export async function grant(params: GrantCreditsParams): Promise<NewCredit> {
-  const newCredit: NewCredit = {
+// Build a normalized credit grant row reusable by both single inserts and db.batch().
+// 构造标准化的积分发放记录，供单条写入与 db.batch() 原子批处理共同复用。
+export function buildGrantRecord(params: GrantCreditsParams): NewCredit {
+  return {
     credits: params.credits,
     description: params.description ?? "Grant credit",
     expiresAt: params.expiresAt ?? null,
@@ -83,11 +89,19 @@ export async function grant(params: GrantCreditsParams): Promise<NewCredit> {
     userEmail: params.userEmail ?? "",
     userId: params.userId,
   };
+}
 
-  if (params.tx) {
-    await params.tx.insert(credit).values(newCredit);
+export async function grant(params: GrantCreditsParams): Promise<NewCredit> {
+  const newCredit = buildGrantRecord(params);
+  const database = params.tx ?? db();
+
+  if (params.idempotent) {
+    await database
+      .insert(credit)
+      .values(newCredit)
+      .onConflictDoNothing({ target: credit.transactionNo });
   } else {
-    await db().insert(credit).values(newCredit);
+    await database.insert(credit).values(newCredit);
   }
   return newCredit;
 }
@@ -214,12 +228,21 @@ async function consumeWithinTransaction(
   }
 }
 
+// Refund multiple credit batches atomically via D1 db.batch() in a single round-trip.
+// 通过 D1 db.batch() 原子批量退还多笔积分批次，减少串行往返并避免部分退款残留。
 async function refundBatches(tx: BillingTransaction, items: ConsumedDetailItem[]): Promise<void> {
-  for (const item of items) {
-    await tx
+  if (items.length === 0) {
+    return;
+  }
+  const updates: BatchItem<"sqlite">[] = items.map((item) =>
+    tx
       .update(credit)
       .set({ remainingCredits: sql`${credit.remainingCredits} + ${item.amount}` })
-      .where(eq(credit.id, item.creditId));
+      .where(eq(credit.id, item.creditId)),
+  );
+  const [first, ...rest] = updates;
+  if (first) {
+    await tx.batch([first, ...rest]);
   }
 }
 
