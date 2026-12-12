@@ -94,4 +94,22 @@ describe("applyPageCacheHeaders", () => {
     expect(response.headers.has("cache-control")).toBe(false);
     expect(response.headers.get("set-cookie")).toBe("session=abc; Path=/");
   });
+
+  it("请求带认证会话 Cookie → 跳过公共边缘缓存；仅带语言 Cookie 时正常缓存", () => {
+    const authed = applyPageCacheHeaders(
+      "/pricing",
+      "GET",
+      htmlResponse(),
+      new Headers({ cookie: "PARAGLIDE_LOCALE=zh; openstarter.session_token=tok_123" }),
+    );
+    expect(authed.headers.has("cache-control")).toBe(false);
+
+    const localeOnly = applyPageCacheHeaders(
+      "/pricing",
+      "GET",
+      htmlResponse(),
+      new Headers({ cookie: "PARAGLIDE_LOCALE=zh" }),
+    );
+    expect(localeOnly.headers.get("cache-control")).toBe(buildPageCacheControl("static-page"));
+  });
 });

@@ -22,6 +22,6 @@ export default createServerEntry({
   async fetch(request, opts) {
     const response = await paraglideMiddleware(request, () => handler.fetch(request, opts));
     const canonicalPath = deLocalizeUrl(new URL(request.url)).pathname;
-    return applyPageCacheHeaders(canonicalPath, request.method, response);
+    return applyPageCacheHeaders(canonicalPath, request.method, response, request.headers);
   },
 });
