@@ -7,8 +7,8 @@
 // 位于 auth 依赖层之下，不依赖 packages/api、packages/auth，也不依赖 packages/i18n/web
 // （turbo boundary：platform:extension 不引用 platform:web）。
 
-import enJson from "../locales/en.json";
-import zhCnJson from "../locales/zh_CN.json";
+import enJson from "../../locales/en.json";
+import zhCnJson from "../../locales/zh_CN.json";
 
 // 受支持语言集合与默认语言（与 locales/ 文件名一一对应；default 需与
 // wxt.config.ts 的 manifest.default_locale 一致）。

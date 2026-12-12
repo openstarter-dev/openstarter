@@ -1,8 +1,8 @@
 import { i18n } from "#i18n";
 
-import { Badge } from "@openstarter/ui-web/components/badge";
-import { Button } from "@openstarter/ui-web/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@openstarter/ui-web/components/card";
+import { Badge } from "../components/ui/badge";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 
 import type { AccountSnapshot } from "../lib/types";
 

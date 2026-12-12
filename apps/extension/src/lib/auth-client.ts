@@ -1,12 +1,12 @@
+import { passkeyClient } from "@better-auth/passkey/client";
 import {
   anonymousClient,
-  createAuthClient,
   emailOTPClient,
   magicLinkClient,
   organizationClient,
-  passkeyClient,
   twoFactorClient,
-} from "@openstarter/auth/client/web";
+} from "better-auth/client/plugins";
+import { createAuthClient } from "better-auth/react";
 
 import type { CookieReader } from "./session";
 import { readSessionToken } from "./session";

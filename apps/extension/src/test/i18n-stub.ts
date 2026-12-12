@@ -1,4 +1,4 @@
-import { EXTENSION_DEFAULT_LOCALE, translateMessage } from "@openstarter/i18n-extension";
+import { EXTENSION_DEFAULT_LOCALE, translateMessage } from "../i18n/messages";
 
 export const i18n = {
   t: (key: string, ...args: unknown[]): string => {

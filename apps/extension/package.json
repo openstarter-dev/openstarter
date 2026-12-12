@@ -13,9 +13,7 @@
     "test:coverage": "vitest --run --coverage"
   },
   "dependencies": {
-    "@openstarter/auth": "workspace:*",
-    "@openstarter/i18n-extension": "workspace:*",
-    "@openstarter/ui-web": "workspace:*",
+    "@better-auth/passkey": "1.7.22",
     "@tanstack/react-query": "^5.99.0",
     "@webext-core/job-scheduler": "^2.0.0",
     "@webext-core/match-patterns": "^2.0.0",
@@ -23,9 +21,16 @@
     "@webext-core/proxy-service": "^3.0.2",
     "@webext-core/storage": "^2.0.0",
     "@wxt-dev/i18n": "^0.2.7",
+    "better-auth": "1.7.22",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "radix-ui": "^1.6.7",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "sonner": "^2.0.7"
+    "shadcn": "^3.6.2",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.5.0",
+    "tw-animate-css": "^1.3.4"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.1",

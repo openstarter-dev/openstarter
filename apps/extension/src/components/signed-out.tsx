@@ -1,6 +1,6 @@
 import { i18n } from "#i18n";
 
-import { Button } from "@openstarter/ui-web/components/button";
+import { Button } from "../components/ui/button";
 
 export function SignedOut(props: { onSignIn: () => void }) {
   return (

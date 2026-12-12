@@ -6,7 +6,7 @@ import { type Plugin, transformWithOxc } from "vite";
 import svgr from "vite-plugin-svgr";
 import { defineConfig } from "wxt";
 
-import { EXTENSION_DEFAULT_LOCALE } from "@openstarter/i18n-extension";
+import { EXTENSION_DEFAULT_LOCALE } from "./src/i18n/messages";
 
 const extensionDir = resolve(fileURLToPath(import.meta.url), "..");
 const webEnvFile = resolve(extensionDir, "..", "web", ".env");
@@ -16,7 +16,7 @@ if (existsSync(webEnvFile)) {
 
 const APP_URL_FALLBACK = "http://localhost:3000";
 
-const extensionLocalesDir = resolve(extensionDir, "../../packages/i18n/extension/locales");
+const extensionLocalesDir = resolve(extensionDir, "locales");
 
 // vite-plugin-svgr 把 .svg 转成内含 JSX 的 React 组件源码，但 Vite 的 JSX 编译管线
 const svgJsxTransformPlugin = (): Plugin => ({
