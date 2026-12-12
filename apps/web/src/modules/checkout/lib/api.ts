@@ -1,4 +1,4 @@
-import type { InferResponseType } from "@openstarter/api/client";
+import type { InferResponseType } from "@/api/client";
 import { mutationOptions } from "@tanstack/react-query";
 
 import { client, unwrapMutation } from "@/lib/api";

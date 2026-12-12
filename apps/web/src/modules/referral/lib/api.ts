@@ -1,4 +1,4 @@
-import type { InferResponseType } from "@openstarter/api/client";
+import type { InferResponseType } from "@/api/client";
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import { client, unwrapQuery, withAbort } from "@/lib/api";

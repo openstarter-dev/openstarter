@@ -26,7 +26,7 @@
       "binding": "DB",
       "database_name": "openstarter-db",
       "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
-      "migrations_dir": "../../packages/api/src/db/migrations/sqlite",
+      "migrations_dir": "./src/api/db/migrations/sqlite",
     },
   ],
 }

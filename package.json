@@ -34,7 +34,7 @@
     "package:desktop": "turbo -F desktop package",
     "release:desktop": "turbo -F desktop release",
     "env:init": "node scripts/setup-env.mjs",
-    "db:generate": "turbo -F @openstarter/api db:generate",
+    "db:generate": "turbo -F web db:generate",
     "db:migrate:local": "pnpm --filter web exec wrangler d1 migrations apply DB --local --persist-to .wrangler/state",
     "db:migrate": "pnpm db:migrate:local",
     "deploy": "turbo -F web deploy",

@@ -69,13 +69,16 @@ describe("notes routes", () => {
       method: "POST",
       userId: "other-user",
     });
-    const alienId = (await alien.json()).data.id;
+    const alienId = ((await alien.json()) as { data: { id: string } }).data.id;
 
     const response = await request("/notes?limit=10", {
       userId: "iso-user",
     });
     expect(response.status).toBe(200);
-    const body = await response.json();
+    const body = (await response.json()) as {
+      code: number;
+      data: Array<{ id: string; userId: string }>;
+    };
 
     expect(body.code).toBe(0);
     expect(Array.isArray(body.data)).toBe(true);

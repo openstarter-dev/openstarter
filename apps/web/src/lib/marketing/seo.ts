@@ -2,7 +2,7 @@
 // 纯服务端 SEO 生成模块（sitemap、robots、llms.txt），通过进程内 API RPC 拉取文章数据。
 import "@tanstack/react-start/server-only";
 
-import { createInternalRpc } from "@openstarter/api/internal";
+import { createInternalRpc } from "@/api/internal";
 import { baseLocale, locales, localizeUrl } from "@openstarter/i18n-web/runtime";
 
 import { BRAND_DESCRIPTION, BRAND_NAME } from "@/lib/branding";

@@ -1,16 +1,31 @@
 import viteReact from "@vitejs/plugin-react";
-import { defineProject } from "vitest/config";
+import { defineConfig } from "vitest/config";
 
-export default defineProject({
-  plugins: [viteReact()],
-  resolve: {
-    tsconfigPaths: true,
-  },
+export default defineConfig({
   test: {
-    environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}"],
-    name: "web",
-    setupFiles: ["./src/test/setup.ts"],
-    testTimeout: 30_000,
+    projects: [
+      {
+        plugins: [viteReact()],
+        resolve: {
+          tsconfigPaths: true,
+        },
+        test: {
+          environment: "jsdom",
+          include: ["src/**/*.test.{ts,tsx}"],
+          exclude: ["src/api/**"],
+          name: "web",
+          setupFiles: ["./src/test/setup.ts"],
+          testTimeout: 30_000,
+        },
+      },
+      {
+        test: {
+          environment: "node",
+          include: ["src/api/**/*.test.ts", "*.test.ts"],
+          name: "api",
+          testTimeout: 30_000,
+        },
+      },
+    ],
   },
 });

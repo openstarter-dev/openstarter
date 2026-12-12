@@ -9,8 +9,8 @@ function requireEnv(name: string): string {
 }
 
 export default {
-  schema: "./src/db/schema.ts",
-  out: "./src/db/migrations/sqlite",
+  schema: "./src/api/db/schema.ts",
+  out: "./src/api/db/migrations/sqlite",
   dialect: "sqlite",
   driver: "d1-http",
   dbCredentials: {

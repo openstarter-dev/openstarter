@@ -1,3 +1,5 @@
+import "@tanstack/react-start/server-only";
+
 import { createAuth } from "./modules/auth/server";
 import { respErr } from "@openstarter/shared";
 import { logger } from "@openstarter/shared/logger";

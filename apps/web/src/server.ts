@@ -1,4 +1,4 @@
-import { app } from "@openstarter/api";
+import { app } from "@/api";
 import { paraglideMiddleware } from "@openstarter/i18n-web/middleware";
 import { deLocalizeUrl } from "@openstarter/i18n-web/runtime";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";

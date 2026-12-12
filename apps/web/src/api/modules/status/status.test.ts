@@ -9,7 +9,9 @@ describe("status route", () => {
     const after = Date.now();
 
     expect(response.status).toBe(200);
-    const body = await response.json();
+    const body = (await response.json()) as {
+      data: { timestamp: string };
+    };
 
     expect(body).toEqual({
       code: 0,

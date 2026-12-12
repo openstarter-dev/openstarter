@@ -2,7 +2,7 @@
 // 纯服务端博客数据加载器，通过进程内 API RPC 与短时 TTL 缓存获取数据。
 import "@tanstack/react-start/server-only";
 
-import { createInternalRpc } from "@openstarter/api/internal";
+import { createInternalRpc } from "@/api/internal";
 import { createTtlCache } from "@openstarter/shared/ttl-cache";
 
 const INTERNAL_RPC_BASE = "http://blog.internal";

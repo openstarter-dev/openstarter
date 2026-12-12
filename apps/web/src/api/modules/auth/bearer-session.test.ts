@@ -45,7 +45,7 @@ describe("bearer plugin session bridging", () => {
     });
 
     expect(response.status).toBe(200);
-    const body = await response.json();
+    const body = (await response.json()) as { user?: { email: string } } | null;
     expect(body?.user?.email).toBe(instance.testUser.email);
   });
 

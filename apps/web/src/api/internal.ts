@@ -1,5 +1,7 @@
 // Server-only in-process RPC client backed directly by Hono `app.fetch`.
 // 纯服务端进程内 RPC 客户端，直接复用 Hono `app.fetch`，禁止暴露在 client 子路径下。
+import "@tanstack/react-start/server-only";
+
 import { hc } from "hono/client";
 
 import { app, type AppType } from "./index";

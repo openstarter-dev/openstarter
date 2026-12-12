@@ -1,4 +1,4 @@
-import { createQueryClient } from "@openstarter/api/client/query-client";
+import { createQueryClient } from "@/api/client/query-client";
 import { m } from "@openstarter/i18n-web/messages";
 import { deLocalizeUrl, localizeUrl } from "@openstarter/i18n-web/runtime";
 import { QueryClientProvider } from "@tanstack/react-query";

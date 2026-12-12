@@ -1,4 +1,4 @@
-import { createApiClient } from "@openstarter/api/client";
+import { createApiClient } from "@/api/client";
 
 import { getRpcFetchBridge, type RpcFetch } from "@/lib/rpc-bridge";
 
@@ -9,4 +9,4 @@ const rpcFetch: RpcFetch = (input, init) => {
 
 export const client = createApiClient({ baseUrl: "/", fetch: rpcFetch });
 
-export { assertOk, unwrapMutation, unwrapQuery, withAbort } from "@openstarter/api/client";
+export { assertOk, unwrapMutation, unwrapQuery, withAbort } from "@/api/client";

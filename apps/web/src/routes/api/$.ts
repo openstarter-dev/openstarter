@@ -5,7 +5,7 @@
 // TanStack 的 import-protection 会在 client 环境把本模块替换为 mock。
 import "@tanstack/react-start/server-only";
 
-import { app } from "@openstarter/api";
+import { app } from "@/api";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/api/$")({
