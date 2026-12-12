@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { Button } from "@openstarter/ui-web/components/button";
+import { Button } from "./ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
-import { Input } from "@openstarter/ui-web/components/input";
-import { Label } from "@openstarter/ui-web/components/label";
+} from "./ui/card";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { OAuthButtons } from "./OAuthButtons";

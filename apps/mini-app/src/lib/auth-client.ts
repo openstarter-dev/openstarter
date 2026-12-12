@@ -1,4 +1,4 @@
-import { createAuthClient } from "@openstarter/auth/client/taro";
+import { createAuthClient } from "better-auth/client";
 import { createTaroFetch } from "@/services/taro-fetch";
 import { getToken } from "@/utils/storage";
 import { getApiBaseUrl } from "./env";

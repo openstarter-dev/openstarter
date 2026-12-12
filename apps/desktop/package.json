@@ -15,13 +15,19 @@
     "test:coverage": "vitest --run --coverage"
   },
   "dependencies": {
-    "@openstarter/ui-web": "workspace:*",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "@tanstack/react-query": "^5.0.0",
     "electron-updater": "6.8.9",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-router-dom": "^7.0.0",
-    "sonner": "^2.0.5"
+    "sonner": "^2.0.5",
+    "tailwind-merge": "^3.5.0",
+    "radix-ui": "^1.6.7",
+    "lucide-react": "0.546.0",
+    "shadcn": "^3.6.2",
+    "tw-animate-css": "^1.3.4"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",

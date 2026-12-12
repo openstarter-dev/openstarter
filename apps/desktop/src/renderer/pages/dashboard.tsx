@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@openstarter/ui-web/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 
 export function DashboardPage() {
   return (

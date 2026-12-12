@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { Button } from "@openstarter/ui-web/components/button";
+import { Button } from "./ui/button";
 import { useAuth } from "../contexts/AuthContext";
 
 const NAV_ITEMS = [

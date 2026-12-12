@@ -1,4 +1,4 @@
-import { Button } from "@openstarter/ui-web/components/button";
+import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 

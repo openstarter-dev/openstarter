@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { Skeleton } from "@openstarter/ui-web/components/skeleton";
+import { Skeleton } from "./ui/skeleton";
 import { useAuth } from "../contexts/AuthContext";
 
 export function RequireAuth() {

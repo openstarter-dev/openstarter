@@ -1,5 +1,5 @@
 /* apps/desktop/src/renderer/styles/overrides.css —— 桌面端特定覆盖
- * 在 @openstarter/ui-web/globals.css 之后引入，用于调整桌面应用特有的样式
+ * 在 ./globals.css 之后引入，用于调整桌面应用特有的样式
  */
 
 html,
