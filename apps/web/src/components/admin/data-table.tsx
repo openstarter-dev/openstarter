@@ -1,7 +1,7 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Button } from "@openstarter/ui-web/components/button";
-import { Checkbox } from "@openstarter/ui-web/components/checkbox";
-import { Popover, PopoverContent, PopoverTrigger } from "@openstarter/ui-web/components/popover";
+import { m } from "@/i18n/messages";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Table,
   TableBody,
@@ -9,7 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@openstarter/ui-web/components/table";
+} from "@/components/ui/table";
 import { getCoreRowModel, useLegacyTable } from "@tanstack/react-table/legacy";
 import type { LegacyColumnDef } from "@tanstack/react-table/legacy";
 import type { RowData } from "@tanstack/react-table";

@@ -1,6 +1,6 @@
 import { type NewPost, type Post, post } from "../../db/schema";
 import { db } from "../../db/server";
-import { getUuid } from "@openstarter/shared/id";
+import { getUuid } from "@/shared/id";
 import { and, count, desc, eq, isNull, like, or, type SQL } from "drizzle-orm";
 
 import { SlugConflictError } from "./errors";

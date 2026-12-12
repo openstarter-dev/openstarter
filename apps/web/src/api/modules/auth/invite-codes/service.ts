@@ -2,9 +2,9 @@ import { randomBytes } from "node:crypto";
 import type { InviteCode } from "../../../db/schema";
 import { inviteCode, subscription, userInvite } from "../../../db/schema";
 import { db } from "../../../db/server";
-import { getUuid } from "@openstarter/shared/id";
-import { NodeEnv } from "@openstarter/shared/constants";
-import { createTtlCache } from "@openstarter/shared/ttl-cache";
+import { getUuid } from "@/shared/id";
+import { NodeEnv } from "@/shared/constants";
+import { createTtlCache } from "@/shared/ttl-cache";
 import { and, asc, eq, sql } from "drizzle-orm";
 
 import { readEnv } from "../../../lib/env";

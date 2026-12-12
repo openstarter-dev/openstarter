@@ -1,13 +1,13 @@
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
-import { LineChart } from "@openstarter/ui-web/components/line-chart";
-import { Skeleton } from "@openstarter/ui-web/components/skeleton";
+} from "@/components/ui/card";
+import { LineChart } from "@/components/ui/line-chart";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import type { DashboardStats } from "./stats-view";
 

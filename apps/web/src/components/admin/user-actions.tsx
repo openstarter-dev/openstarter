@@ -1,5 +1,5 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Button } from "@openstarter/ui-web/components/button";
+import { m } from "@/i18n/messages";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -7,17 +7,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@openstarter/ui-web/components/dialog";
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@openstarter/ui-web/components/dropdown-menu";
-import { Input } from "@openstarter/ui-web/components/input";
-import { Label } from "@openstarter/ui-web/components/label";
-import { NativeSelect, NativeSelectOption } from "@openstarter/ui-web/components/native-select";
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";

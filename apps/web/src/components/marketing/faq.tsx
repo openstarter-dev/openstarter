@@ -1,4 +1,4 @@
-import { ChevronDown } from "@openstarter/ui-web/icons";
+import { ChevronDown } from "@/lib/icons";
 
 import { FAQ_ENTRIES } from "@/lib/marketing/faq";
 

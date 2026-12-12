@@ -1,6 +1,6 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Badge } from "@openstarter/ui-web/components/badge";
-import { buttonVariants } from "@openstarter/ui-web/components/button";
+import { m } from "@/i18n/messages";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -8,7 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
+} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -16,11 +16,11 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@openstarter/ui-web/components/table";
-import { Skeleton } from "@openstarter/ui-web/components/skeleton";
+} from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "@openstarter/ui-web/icons";
+import { ArrowRight } from "@/lib/icons";
 
 import { user } from "@/modules/user/lib/api";
 

@@ -1,5 +1,5 @@
-import { toPermissionRequest } from "@openstarter/auth/rbac/access";
-import { respErr } from "@openstarter/shared";
+import { toPermissionRequest } from "@/shared/rbac";
+import { respErr } from "@/shared";
 import { createMiddleware } from "hono/factory";
 
 export interface PermissionCheckInput {

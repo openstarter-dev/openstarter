@@ -1,4 +1,4 @@
-import { Loader2 } from "@openstarter/ui-web/icons";
+import { Loader2 } from "@/lib/icons";
 
 export default function Loader() {
   return (

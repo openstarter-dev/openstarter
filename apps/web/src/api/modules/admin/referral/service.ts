@@ -1,8 +1,8 @@
 import { and, count, desc, eq } from "drizzle-orm";
 
 import { CommissionStatus, getReferralConfig, grant, type ReferralConfig } from "../../billing";
-import { getUuid } from "@openstarter/shared/id";
-import { logger } from "@openstarter/shared/logger";
+import { getUuid } from "@/shared/id";
+import { logger } from "@/shared/logger";
 
 import { commission, referral, referralRelation } from "../../../db/schema";
 import { db } from "../../../db/server";

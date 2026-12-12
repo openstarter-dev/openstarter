@@ -1,6 +1,6 @@
 import { type NewOrder, order } from "../../../db/schema";
 import { db } from "../../../db/server";
-import { getUniSeq, getUuid } from "@openstarter/shared/id";
+import { getUniSeq, getUuid } from "@/shared/id";
 import { getPaymentManager } from "./manager";
 import {
   type CheckoutSession,

@@ -1,11 +1,11 @@
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
+} from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 

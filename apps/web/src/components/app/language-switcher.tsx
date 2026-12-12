@@ -1,12 +1,12 @@
-import { getLocale, setLocale } from "@openstarter/i18n-web/runtime";
-import { Button } from "@openstarter/ui-web/components/button";
+import { getLocale, setLocale } from "@/i18n/runtime";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@openstarter/ui-web/components/dropdown-menu";
-import { Globe } from "@openstarter/ui-web/icons";
+} from "@/components/ui/dropdown-menu";
+import { Globe } from "@/lib/icons";
 
 const LANGUAGE_OPTIONS = [
   { value: "en", label: "English" },

@@ -1,6 +1,6 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Button } from "@openstarter/ui-web/components/button";
-import { Fingerprint } from "@openstarter/ui-web/icons";
+import { m } from "@/i18n/messages";
+import { Button } from "@/components/ui/button";
+import { Fingerprint } from "@/lib/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 

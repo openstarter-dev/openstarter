@@ -1,8 +1,8 @@
 import { rateLimit as rateLimitTable } from "../db/schema";
 import { db } from "../db/server";
-import { respErr } from "@openstarter/shared";
-import { getUuid } from "@openstarter/shared/id";
-import { logger } from "@openstarter/shared/logger";
+import { respErr } from "@/shared";
+import { getUuid } from "@/shared/id";
+import { logger } from "@/shared/logger";
 import { lt, sql } from "drizzle-orm";
 import { createMiddleware } from "hono/factory";
 

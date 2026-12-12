@@ -19,6 +19,9 @@ export default defineConfig({
         },
       },
       {
+        resolve: {
+          tsconfigPaths: true,
+        },
         test: {
           environment: "node",
           include: ["src/api/**/*.test.ts", "*.test.ts"],

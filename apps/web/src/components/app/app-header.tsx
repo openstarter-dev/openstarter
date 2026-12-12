@@ -1,4 +1,4 @@
-import { SidebarTrigger } from "@openstarter/ui-web/components/sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useRouterState } from "@tanstack/react-router";
 
 import { getAppNavTitle } from "@/components/app/app-nav";

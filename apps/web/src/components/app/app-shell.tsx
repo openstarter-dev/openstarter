@@ -1,4 +1,4 @@
-import { SidebarInset, SidebarProvider } from "@openstarter/ui-web/components/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 

@@ -1,7 +1,7 @@
 import { render } from "@react-email/components";
 import { createElement, type ReactElement } from "react";
 
-import { logger } from "@openstarter/shared/logger";
+import { logger } from "@/shared/logger";
 
 import { readEnv } from "../lib/env";
 import { EmailTemplate } from "./index";

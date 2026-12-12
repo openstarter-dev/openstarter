@@ -1,4 +1,4 @@
-import { cn } from "@openstarter/ui-web/lib/utils";
+import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 

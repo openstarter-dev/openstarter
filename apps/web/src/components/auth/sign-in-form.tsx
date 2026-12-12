@@ -1,7 +1,7 @@
-import { Button } from "@openstarter/ui-web/components/button";
-import { Input } from "@openstarter/ui-web/components/input";
-import { Label } from "@openstarter/ui-web/components/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@openstarter/ui-web/components/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

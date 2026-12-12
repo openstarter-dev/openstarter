@@ -1,5 +1,5 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
-import { createParaglidePlugin } from "@openstarter/i18n-web/paraglide";
+import { createParaglidePlugin } from "./src/i18n/paraglide";
 import mdx from "@mdx-js/rollup";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";

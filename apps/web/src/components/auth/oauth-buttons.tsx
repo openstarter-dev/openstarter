@@ -1,4 +1,4 @@
-import { Button } from "@openstarter/ui-web/components/button";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";

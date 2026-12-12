@@ -1,5 +1,5 @@
 import { getUserPlan } from "../auth";
-import { respData, respErr, respPage } from "@openstarter/shared";
+import { respData, respErr, respPage } from "@/shared";
 import { Hono } from "hono";
 
 import { zValidator } from "../../lib/validator";

@@ -1,4 +1,4 @@
-import type { TranslationKey } from "@openstarter/i18n-web";
+import type { TranslationKey } from "@/i18n";
 import * as z from "zod";
 import type { AuthErrorCode } from "./server";
 

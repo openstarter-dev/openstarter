@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
-import { respData, respErr } from "@openstarter/shared";
-import { logger } from "@openstarter/shared/logger";
+import { respData, respErr } from "@/shared";
+import { logger } from "@/shared/logger";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 

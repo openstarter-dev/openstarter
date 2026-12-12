@@ -1,4 +1,4 @@
-import type { ApiResponse } from "@openstarter/shared";
+import type { ApiResponse } from "@/shared";
 import { hc } from "hono/client";
 import type { ApplyGlobalResponse, ClientRequestOptions } from "hono/client";
 

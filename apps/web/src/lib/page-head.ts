@@ -1,6 +1,6 @@
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@openstarter/i18n-web";
-import { getLocale, localizeUrl } from "@openstarter/i18n-web/runtime";
-import { DEFAULT_APP_URL } from "@openstarter/shared/constants";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n";
+import { getLocale, localizeUrl } from "@/i18n/runtime";
+import { DEFAULT_APP_URL } from "@/shared/constants";
 
 import { BRAND_DESCRIPTION, BRAND_NAME } from "@/lib/branding";
 

@@ -12,7 +12,7 @@ import {
   SIGNATURE_HEADER,
   verifyRevenueCatWebhook,
 } from "./payment/revenuecat";
-import { logger } from "@openstarter/shared/logger";
+import { logger } from "@/shared/logger";
 
 import { readBooleanEnv, readEnv } from "../../lib/env";
 import { type ProductEntry, resolveProduct, resolveProductByIapId } from "./products";

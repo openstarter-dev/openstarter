@@ -1,5 +1,5 @@
 import { createInviteCodesBatch, deleteInviteCode, listInviteCodes } from "../../auth";
-import { respData, respOk, respPage } from "@openstarter/shared";
+import { respData, respOk, respPage } from "@/shared";
 import { Hono } from "hono";
 
 import { zValidator } from "../../../lib/validator";

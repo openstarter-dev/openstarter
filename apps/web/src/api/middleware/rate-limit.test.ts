@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { logger } from "@openstarter/shared/logger";
+import { logger } from "@/shared/logger";
 import { rateLimit } from "./rate-limit";
 
 const state = vi.hoisted(() => ({
@@ -19,7 +19,7 @@ vi.mock("../db/server", () => ({
   db: () => state.database,
 }));
 
-vi.mock("@openstarter/shared/logger", () => ({
+vi.mock("@/shared/logger", () => ({
   logger: {
     debug: vi.fn(),
     error: vi.fn(),

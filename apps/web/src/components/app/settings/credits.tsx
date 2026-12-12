@@ -1,12 +1,12 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Badge } from "@openstarter/ui-web/components/badge";
+import { m } from "@/i18n/messages";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
+} from "@/components/ui/card";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";

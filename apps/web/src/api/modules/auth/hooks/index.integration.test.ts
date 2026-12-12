@@ -33,7 +33,7 @@ vi.mock("../../../db/server", async (importOriginal) => {
   };
 });
 
-vi.mock("@openstarter/shared/id", () => ({
+vi.mock("@/shared/id", () => ({
   getSnowId: () => {
     state.snowSequence += 1;
     return `test-transaction-${state.snowSequence}`;

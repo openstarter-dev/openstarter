@@ -1,16 +1,16 @@
-import { Badge } from "@openstarter/ui-web/components/badge";
-import { Button, buttonVariants } from "@openstarter/ui-web/components/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
+} from "@/components/ui/card";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { user } from "@/modules/user/lib/api";
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 
 const PLAN_LABEL: Record<string, string> = {
   expired: m["settings.billing.plan_expired"](),

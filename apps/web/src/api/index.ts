@@ -1,8 +1,8 @@
 import "@tanstack/react-start/server-only";
 
 import { createAuth } from "./modules/auth/server";
-import { respErr } from "@openstarter/shared";
-import { logger } from "@openstarter/shared/logger";
+import { respErr } from "@/shared";
+import { logger } from "@/shared/logger";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { requestId } from "hono/request-id";

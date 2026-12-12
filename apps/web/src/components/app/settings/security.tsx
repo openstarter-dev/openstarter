@@ -1,19 +1,19 @@
-import { Button } from "@openstarter/ui-web/components/button";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
-import { Input } from "@openstarter/ui-web/components/input";
-import { Label } from "@openstarter/ui-web/components/label";
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { authClient } from "@/lib/auth-client";
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 
 export function SecurityPage() {
   const { data: session } = authClient.useSession();

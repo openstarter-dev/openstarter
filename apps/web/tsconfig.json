@@ -21,6 +21,9 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
+      "@/i18n/messages": ["./src/i18n/compiled/messages.js"],
+      "@/i18n/middleware": ["./src/i18n/compiled/server.js"],
+      "@/i18n/runtime": ["./src/i18n/compiled/runtime.js"],
       "@/*": ["./src/*"]
     }
   }

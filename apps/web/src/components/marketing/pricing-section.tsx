@@ -1,4 +1,4 @@
-import { Button } from "@openstarter/ui-web/components/button";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -6,11 +6,11 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
-import { cn } from "@openstarter/ui-web/lib/utils";
+} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check } from "@openstarter/ui-web/icons";
+import { Check } from "@/lib/icons";
 import { lazy, Suspense, useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";

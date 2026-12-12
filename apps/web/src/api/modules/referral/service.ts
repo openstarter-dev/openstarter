@@ -1,6 +1,6 @@
 import { commission, referral, referralRelation } from "../../db/schema";
 import { db } from "../../db/server";
-import { getUuid } from "@openstarter/shared/id";
+import { getUuid } from "@/shared/id";
 import { count, desc, eq } from "drizzle-orm";
 
 import { CommissionStatus } from "../billing";

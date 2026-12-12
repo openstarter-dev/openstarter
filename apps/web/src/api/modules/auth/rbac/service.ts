@@ -1,10 +1,10 @@
 import { user } from "../../../db/schema";
 import { db } from "../../../db/server";
-import { logger } from "@openstarter/shared/logger";
+import { logger } from "@/shared/logger";
 import { eq } from "drizzle-orm";
 
 import { readBooleanEnv, readEnv } from "../../../lib/env";
-import { isKnownRole } from "@openstarter/auth/rbac/access";
+import { isKnownRole } from "@/shared/rbac";
 
 export async function grantRoleForNewUser(params: { userId: string }): Promise<void> {
   const { userId } = params;

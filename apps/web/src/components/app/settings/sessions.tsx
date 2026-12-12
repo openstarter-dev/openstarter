@@ -1,17 +1,17 @@
-import { Button } from "@openstarter/ui-web/components/button";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
+} from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { auth } from "@/modules/auth/lib/api";
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 
 export function SessionsPage() {
   const { data: currentSessionData, isPending: isCurrentSessionPending } = authClient.useSession();

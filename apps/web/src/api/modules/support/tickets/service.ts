@@ -1,6 +1,6 @@
 import { type Ticket, ticket, type TicketMessage, ticketMessage, user } from "../../../db/schema";
 import { db } from "../../../db/server";
-import { getUuid } from "@openstarter/shared/id";
+import { getUuid } from "@/shared/id";
 import { and, asc, count, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 
 import { containsLike } from "../../../lib/sql";

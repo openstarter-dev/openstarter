@@ -3,7 +3,7 @@
 import "@tanstack/react-start/server-only";
 
 import { createInternalRpc } from "@/api/internal";
-import { createTtlCache } from "@openstarter/shared/ttl-cache";
+import { createTtlCache } from "@/shared/ttl-cache";
 
 const INTERNAL_RPC_BASE = "http://blog.internal";
 const NOT_FOUND_STATUS = 404;

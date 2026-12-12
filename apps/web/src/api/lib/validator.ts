@@ -1,5 +1,5 @@
 import { zValidator as honoZValidator } from "@hono/zod-validator";
-import { respErr } from "@openstarter/shared";
+import { respErr } from "@/shared";
 import type { Context, MiddlewareHandler } from "hono";
 
 const defaultHook = (

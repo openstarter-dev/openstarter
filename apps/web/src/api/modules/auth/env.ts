@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { NodeEnv } from "@openstarter/shared/constants";
+import { NodeEnv } from "@/shared/constants";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(NodeEnv).default(NodeEnv.DEVELOPMENT),

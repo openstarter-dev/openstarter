@@ -1,4 +1,4 @@
-import { respData } from "@openstarter/shared";
+import { respData } from "@/shared";
 import { Hono } from "hono";
 
 import { listSeoArticles, listSeoArticlesWithContent } from "./service";

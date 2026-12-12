@@ -1,6 +1,6 @@
 import { EmailTemplate } from "../../email";
 import type { SendEmailParams } from "../../email/server";
-import { getLocaleFromRequest } from "@openstarter/i18n-web/server";
+import { getLocaleFromRequest } from "@/i18n/server";
 import type { BetterAuthOptions } from "better-auth";
 
 import { getUrl } from "./lib/utils";

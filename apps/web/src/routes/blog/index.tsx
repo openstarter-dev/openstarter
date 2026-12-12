@@ -1,4 +1,4 @@
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { BlogCard } from "@/components/blog/blog-card";

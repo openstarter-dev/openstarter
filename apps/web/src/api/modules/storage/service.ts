@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { md5 } from "@openstarter/shared/hash";
+import { md5 } from "@/shared/hash";
 import { readPositiveNumberEnv } from "../../lib/env";
 import { StorageUploadError, UploadLimitError } from "./errors";
 import { getStorage } from "./manager";

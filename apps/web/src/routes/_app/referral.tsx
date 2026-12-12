@@ -1,4 +1,4 @@
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { buildPageTitle } from "@/lib/page-head";

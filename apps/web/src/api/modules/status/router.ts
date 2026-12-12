@@ -1,4 +1,4 @@
-import { respData } from "@openstarter/shared";
+import { respData } from "@/shared";
 import { Hono } from "hono";
 
 const APP_VERSION = "0.1.0";

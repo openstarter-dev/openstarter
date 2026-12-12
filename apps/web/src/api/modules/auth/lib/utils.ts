@@ -1,4 +1,4 @@
-import { DEFAULT_APP_URL } from "@openstarter/shared/constants";
+import { DEFAULT_APP_URL } from "@/shared/constants";
 
 import type { VerificationType } from "../types";
 

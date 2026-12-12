@@ -1,6 +1,6 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Card, CardContent } from "@openstarter/ui-web/components/card";
-import { Skeleton } from "@openstarter/ui-web/components/skeleton";
+import { m } from "@/i18n/messages";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Activity,
   CreditCard,
@@ -8,8 +8,8 @@ import {
   Coins,
   TrendingUp,
   Wallet,
-} from "@openstarter/ui-web/icons";
-import type { LucideIcon } from "@openstarter/ui-web/icons";
+} from "@/lib/icons";
+import type { LucideIcon } from "@/lib/icons";
 
 import type { DashboardStats } from "./stats-view";
 

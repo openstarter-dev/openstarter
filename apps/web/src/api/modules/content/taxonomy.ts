@@ -1,6 +1,6 @@
 import { type NewTaxonomy, type Taxonomy, taxonomy } from "../../db/schema";
 import { db } from "../../db/server";
-import { getUuid } from "@openstarter/shared/id";
+import { getUuid } from "@/shared/id";
 import { and, asc, count, eq, isNull, type SQL } from "drizzle-orm";
 
 import { SlugConflictError } from "./errors";

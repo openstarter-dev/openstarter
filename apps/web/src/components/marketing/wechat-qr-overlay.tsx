@@ -1,4 +1,4 @@
-import { Button } from "@openstarter/ui-web/components/button";
+import { Button } from "@/components/ui/button";
 import { QRCodeSVG } from "qrcode.react";
 
 export interface WechatQr {

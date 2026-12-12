@@ -1,6 +1,6 @@
-import { Button } from "@openstarter/ui-web/components/button";
-import { Moon, Sun } from "@openstarter/ui-web/icons";
-import { useTheme } from "@openstarter/ui-web/theme";
+import { Button } from "@/components/ui/button";
+import { Moon, Sun } from "@/lib/icons";
+import { useTheme } from "@/lib/theme";
 import { useEffect, useState } from "react";
 
 export function ThemeToggleIcon() {

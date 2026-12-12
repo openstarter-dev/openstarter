@@ -26,7 +26,7 @@ vi.mock("@/lib/auth-client", () => ({
   },
 }));
 
-vi.mock("@openstarter/ui-web/theme", () => ({
+vi.mock("@/lib/theme", () => ({
   useTheme: () => ({ setTheme: vi.fn(), theme: "system" }),
 }));
 

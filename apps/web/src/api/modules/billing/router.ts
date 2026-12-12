@@ -1,4 +1,4 @@
-import { respData, respErr } from "@openstarter/shared";
+import { respData, respErr } from "@/shared";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 

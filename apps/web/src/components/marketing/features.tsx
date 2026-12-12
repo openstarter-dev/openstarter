@@ -1,6 +1,6 @@
-import { Card, CardDescription, CardHeader, CardTitle } from "@openstarter/ui-web/components/card";
-import type { LucideIcon } from "@openstarter/ui-web/icons";
-import { ShieldCheck, Sparkles, Zap } from "@openstarter/ui-web/icons";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { LucideIcon } from "@/lib/icons";
+import { ShieldCheck, Sparkles, Zap } from "@/lib/icons";
 
 interface Feature {
   description: string;

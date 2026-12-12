@@ -1,15 +1,15 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { buttonVariants } from "@openstarter/ui-web/components/button";
+import { m } from "@/i18n/messages";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
+} from "@/components/ui/card";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, KeyRound, Settings, Sparkles } from "@openstarter/ui-web/icons";
-import type { LucideIcon } from "@openstarter/ui-web/icons";
+import { ChevronRight, KeyRound, Settings, Sparkles } from "@/lib/icons";
+import type { LucideIcon } from "@/lib/icons";
 
 interface QuickLink {
   href: "/settings" | "/settings/apikeys" | "/pricing";

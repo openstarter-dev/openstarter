@@ -1,12 +1,12 @@
-import { Badge } from "@openstarter/ui-web/components/badge";
-import { Button } from "@openstarter/ui-web/components/button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
+} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -14,13 +14,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@openstarter/ui-web/components/table";
+} from "@/components/ui/table";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pagination, type PaginationTo } from "@/components/admin/list";
 import { countTotalPages, LIST_PAGE_SIZE } from "@/lib/list-search";
 import { user } from "@/modules/user/lib/api";
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 
 function formatDate(value: string | null | undefined): string {
   if (!value) {

@@ -2,7 +2,7 @@
 // Web 应用全局配置管理模块，统一从 Web 端环境变量读取并校验配置。
 
 import { BRAND_NAME } from "@/lib/branding";
-import { DEFAULT_APP_URL } from "@openstarter/shared/constants";
+import { DEFAULT_APP_URL } from "@/shared/constants";
 
 declare global {
   interface ImportMetaEnv {

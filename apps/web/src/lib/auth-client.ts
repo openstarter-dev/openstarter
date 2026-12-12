@@ -1,18 +1,18 @@
+import { apiKeyClient } from "@better-auth/api-key/client";
+import { passkeyClient } from "@better-auth/passkey/client";
 import {
   adminClient,
-  apiKeyClient,
   anonymousClient,
-  createAuthClient,
   emailOTPClient,
   magicLinkClient,
   oneTapClient,
   organizationClient,
-  passkeyClient,
   twoFactorClient,
-} from "@openstarter/auth/client/web";
-import { platformAc, platformRoles } from "@openstarter/auth/rbac/access";
-import { localizeUrl } from "@openstarter/i18n-web/runtime";
-import { DEFAULT_APP_URL } from "@openstarter/shared/constants";
+} from "better-auth/client/plugins";
+import { createAuthClient as createBaseAuthClient } from "better-auth/react";
+import { platformAc, platformRoles } from "@/shared/rbac";
+import { localizeUrl } from "@/i18n/runtime";
+import { DEFAULT_APP_URL } from "@/shared/constants";
 
 import { getWebConfig, type WebAuthConfig } from "@/config";
 
@@ -25,7 +25,7 @@ function goToTwoFactor() {
   window.location.href = localizeUrl(`${window.location.origin}/two-factor`).href;
 }
 
-export const authClient = createAuthClient({
+export const authClient = createBaseAuthClient({
   ...(serverBaseURL ? { baseURL: serverBaseURL } : {}),
   plugins: [
     passkeyClient(),
@@ -56,7 +56,7 @@ export const getOneTapAuthClient = (
   }
   const clientId: string = auth.googleClientId;
   if (!oneTapClientInstance) {
-    oneTapClientInstance = createAuthClient({
+    oneTapClientInstance = createBaseAuthClient({
       ...(serverBaseURL ? { baseURL: serverBaseURL } : {}),
       plugins: [
         passkeyClient(),

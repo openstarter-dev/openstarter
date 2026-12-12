@@ -1,5 +1,5 @@
 import { grantCreditsForNewUser } from "../../billing";
-import { logger } from "@openstarter/shared/logger";
+import { logger } from "@/shared/logger";
 import type { BetterAuthOptions } from "better-auth";
 import type { OrganizationOptions } from "better-auth/plugins/organization";
 

@@ -1,5 +1,5 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Badge } from "@openstarter/ui-web/components/badge";
+import { m } from "@/i18n/messages";
+import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { createFileRoute } from "@tanstack/react-router";

@@ -1,5 +1,5 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Button } from "@openstarter/ui-web/components/button";
+import { m } from "@/i18n/messages";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,11 +8,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@openstarter/ui-web/components/dropdown-menu";
-import { Skeleton } from "@openstarter/ui-web/components/skeleton";
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { LogOut, Settings, User, UserCog } from "@openstarter/ui-web/icons";
+import { LogOut, Settings, User, UserCog } from "@/lib/icons";
 import { useState } from "react";
 
 import { ManageAccountDialog } from "@/components/app/manage-account-dialog";

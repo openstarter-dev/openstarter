@@ -1,5 +1,5 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { cn } from "@openstarter/ui-web/lib/utils";
+import { m } from "@/i18n/messages";
+import { cn } from "@/lib/utils";
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
 
 import { getServerSessionFn } from "@/functions/session";

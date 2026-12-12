@@ -1,5 +1,5 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { getLocale, setLocale } from "@openstarter/i18n-web/runtime";
+import { m } from "@/i18n/messages";
+import { getLocale, setLocale } from "@/i18n/runtime";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,7 +9,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@openstarter/ui-web/components/dropdown-menu";
+} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
@@ -21,12 +21,12 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@openstarter/ui-web/components/sidebar";
-import { Skeleton } from "@openstarter/ui-web/components/skeleton";
+} from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useMatchRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { Globe, LogOut, Moon, Sun, User, UserCog } from "@openstarter/ui-web/icons";
-import { useTheme } from "@openstarter/ui-web/theme";
+import { Globe, LogOut, Moon, Sun, User, UserCog } from "@/lib/icons";
+import { useTheme } from "@/lib/theme";
 import { useEffect, useState } from "react";
 
 import { ManageAccountDialog } from "@/components/app/manage-account-dialog";

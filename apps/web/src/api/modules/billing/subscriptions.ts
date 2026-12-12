@@ -5,7 +5,7 @@ import {
   subscription,
 } from "../../db/schema";
 import { db } from "../../db/server";
-import { getSnowId, getUuid } from "@openstarter/shared/id";
+import { getSnowId, getUuid } from "@/shared/id";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   type BillingTransaction,

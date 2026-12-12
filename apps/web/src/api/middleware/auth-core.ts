@@ -1,4 +1,4 @@
-import { respErr } from "@openstarter/shared";
+import { respErr } from "@/shared";
 import { createMiddleware } from "hono/factory";
 
 const BEARER_PREFIX = "Bearer ";

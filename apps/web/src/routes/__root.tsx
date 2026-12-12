@@ -1,7 +1,7 @@
 import { buildSupportHeadScripts } from "@/config";
-import { m } from "@openstarter/i18n-web/messages";
-import { getLocale } from "@openstarter/i18n-web/runtime";
-import { Toaster } from "@openstarter/ui-web/components/sonner";
+import { m } from "@/i18n/messages";
+import { getLocale } from "@/i18n/runtime";
+import { Toaster } from "@/components/ui/sonner";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";

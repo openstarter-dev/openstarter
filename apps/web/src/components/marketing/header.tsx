@@ -1,7 +1,7 @@
-import { Button } from "@openstarter/ui-web/components/button";
-import { Skeleton } from "@openstarter/ui-web/components/skeleton";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "@openstarter/ui-web/icons";
+import { Menu, X } from "@/lib/icons";
 import { useCallback, useState } from "react";
 
 import { Drawer } from "@/components/drawer";

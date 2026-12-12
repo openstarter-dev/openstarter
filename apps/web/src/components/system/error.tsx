@@ -1,5 +1,5 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Button } from "@openstarter/ui-web/components/button";
+import { m } from "@/i18n/messages";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "@tanstack/react-router";
 
 import { BRAND_NAME } from "@/lib/branding";

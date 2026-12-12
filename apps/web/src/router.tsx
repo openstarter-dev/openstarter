@@ -1,6 +1,6 @@
 import { createQueryClient } from "@/api/client/query-client";
-import { m } from "@openstarter/i18n-web/messages";
-import { deLocalizeUrl, localizeUrl } from "@openstarter/i18n-web/runtime";
+import { m } from "@/i18n/messages";
+import { deLocalizeUrl, localizeUrl } from "@/i18n/runtime";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";

@@ -1,12 +1,12 @@
-import { Badge } from "@openstarter/ui-web/components/badge";
-import { Button } from "@openstarter/ui-web/components/button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@openstarter/ui-web/components/card";
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -14,15 +14,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@openstarter/ui-web/components/dialog";
-import { Input } from "@openstarter/ui-web/components/input";
-import { Label } from "@openstarter/ui-web/components/label";
-import { Textarea } from "@openstarter/ui-web/components/textarea";
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { tickets } from "@/modules/tickets/lib/api";
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 
 function statusVariant(status: string): "default" | "secondary" | "outline" {
   if (status === "open") {

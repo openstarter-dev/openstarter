@@ -1,4 +1,4 @@
-import { respData, respErr, respOk, respPage } from "@openstarter/shared";
+import { respData, respErr, respOk, respPage } from "@/shared";
 import { Hono } from "hono";
 
 import { zValidator } from "../../../lib/validator";

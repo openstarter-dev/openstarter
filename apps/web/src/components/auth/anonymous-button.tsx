@@ -1,7 +1,7 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Button } from "@openstarter/ui-web/components/button";
+import { m } from "@/i18n/messages";
+import { Button } from "@/components/ui/button";
 import { useNavigate } from "@tanstack/react-router";
-import { Ghost } from "@openstarter/ui-web/icons";
+import { Ghost } from "@/lib/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 

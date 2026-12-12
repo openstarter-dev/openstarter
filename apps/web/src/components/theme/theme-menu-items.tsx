@@ -1,9 +1,9 @@
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-} from "@openstarter/ui-web/components/dropdown-menu";
-import { useTheme } from "@openstarter/ui-web/theme";
+} from "@/components/ui/dropdown-menu";
+import { useTheme } from "@/lib/theme";
 import { useEffect, useState } from "react";
 
 const THEME_OPTIONS = [

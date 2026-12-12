@@ -2,8 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { type NewOrder, order, user } from "../../../db/schema";
 import { db } from "../../../db/server";
-import { getUniSeq, getUuid } from "@openstarter/shared/id";
-import { logger } from "@openstarter/shared/logger";
+import { getUniSeq, getUuid } from "@/shared/id";
+import { logger } from "@/shared/logger";
 import { eq } from "drizzle-orm";
 
 import { ORDER_NO_METADATA_KEY, OrderStatus } from "./checkout";

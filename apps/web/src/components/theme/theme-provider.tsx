@@ -1,4 +1,4 @@
-import { ThemeProvider as NextThemesProvider } from "@openstarter/ui-web/theme";
+import { ThemeProvider as NextThemesProvider } from "@/lib/theme";
 import type { ReactNode } from "react";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

@@ -1,6 +1,6 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { LayoutDashboard, Settings, Share2 } from "@openstarter/ui-web/icons";
-import type { LucideIcon } from "@openstarter/ui-web/icons";
+import { m } from "@/i18n/messages";
+import { LayoutDashboard, Settings, Share2 } from "@/lib/icons";
+import type { LucideIcon } from "@/lib/icons";
 
 type NavItem = {
   to: "/dashboard" | "/settings" | "/referral";

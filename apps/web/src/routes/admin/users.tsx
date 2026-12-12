@@ -1,6 +1,6 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Badge } from "@openstarter/ui-web/components/badge";
-import { Input } from "@openstarter/ui-web/components/input";
+import { m } from "@/i18n/messages";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { Debouncer } from "@tanstack/pacer";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";

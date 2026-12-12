@@ -2,7 +2,7 @@ import type { Database } from "../../../db/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { commission, referral, referralRelation } from "../../../db/schema";
-import { getUuid } from "@openstarter/shared/id";
+import { getUuid } from "@/shared/id";
 
 import { recordCommission } from "./service";
 import {

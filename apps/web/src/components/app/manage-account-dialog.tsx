@@ -1,12 +1,12 @@
-import { m } from "@openstarter/i18n-web/messages";
+import { m } from "@/i18n/messages";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@openstarter/ui-web/components/dialog";
-import { cn } from "@openstarter/ui-web/lib/utils";
+} from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 import type { ComponentType } from "react";
 import { useState } from "react";
 

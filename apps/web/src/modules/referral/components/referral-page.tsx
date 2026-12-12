@@ -1,6 +1,6 @@
-import { m } from "@openstarter/i18n-web/messages";
-import { Button } from "@openstarter/ui-web/components/button";
-import { Card } from "@openstarter/ui-web/components/card";
+import { m } from "@/i18n/messages";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -8,7 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@openstarter/ui-web/components/table";
+} from "@/components/ui/table";
 import { QRCodeSVG } from "qrcode.react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";

@@ -1,5 +1,5 @@
-import { Building2, Rocket, Sparkles } from "@openstarter/ui-web/icons";
-import type { LucideIcon } from "@openstarter/ui-web/icons";
+import { Building2, Rocket, Sparkles } from "@/lib/icons";
+import type { LucideIcon } from "@/lib/icons";
 
 export type PricingCheckout = {
   productId: string;

@@ -1,5 +1,5 @@
 import { getUserPlan, type UserPlan } from "../modules/auth";
-import { respErr } from "@openstarter/shared";
+import { respErr } from "@/shared";
 import { createMiddleware } from "hono/factory";
 
 const PLAN_HIERARCHY: Record<UserPlan, number> = {

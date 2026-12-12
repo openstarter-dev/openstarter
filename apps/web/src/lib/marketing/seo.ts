@@ -3,7 +3,7 @@
 import "@tanstack/react-start/server-only";
 
 import { createInternalRpc } from "@/api/internal";
-import { baseLocale, locales, localizeUrl } from "@openstarter/i18n-web/runtime";
+import { baseLocale, locales, localizeUrl } from "@/i18n/runtime";
 
 import { BRAND_DESCRIPTION, BRAND_NAME } from "@/lib/branding";
 

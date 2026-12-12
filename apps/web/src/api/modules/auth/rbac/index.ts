@@ -14,5 +14,5 @@ export const roles = {
   member: memberAc,
 } as const;
 
-export * from "@openstarter/auth/rbac/access";
+export * from "@/shared/rbac";
 export * from "./service";

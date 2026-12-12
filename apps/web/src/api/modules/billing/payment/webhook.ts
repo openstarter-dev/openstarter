@@ -1,6 +1,6 @@
 import { credit, type NewOrder, order, subscription } from "../../../db/schema";
 import { db } from "../../../db/server";
-import { getUniSeq, getUuid } from "@openstarter/shared/id";
+import { getUniSeq, getUuid } from "@/shared/id";
 import type { BatchItem } from "drizzle-orm/batch";
 import { and, eq, inArray, isNull, or, type SQL } from "drizzle-orm";
 import { invalidateUserPlan } from "../../auth/invite-codes/service";
