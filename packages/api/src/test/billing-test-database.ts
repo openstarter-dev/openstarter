@@ -155,6 +155,8 @@ const CREATE_TABLE_STATEMENTS: readonly string[] = [
     created_at INTEGER NOT NULL DEFAULT ${NOW_EXPR},
     updated_at INTEGER NOT NULL DEFAULT ${NOW_EXPR}
   )`,
+  `CREATE UNIQUE INDEX uq_order_transaction_provider ON "order" (transaction_id, payment_provider) WHERE transaction_id IS NOT NULL`,
+  `CREATE INDEX idx_order_payment_session_id ON "order" (payment_session_id)`,
 ];
 
 const DATA_TABLES = [

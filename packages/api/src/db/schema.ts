@@ -104,12 +104,18 @@ export const verification = table(
   (t) => [index("idx_verification_identifier").on(t.identifier)],
 );
 
-export const rateLimit = table("rate_limit", {
-  count: integer("count").notNull(),
-  id: text("id").primaryKey(),
-  key: text("key").notNull().unique(),
-  lastRequest: integer("last_request").notNull(),
-});
+export const rateLimit = table(
+  "rate_limit",
+  {
+    count: integer("count").notNull(),
+    id: text("id").primaryKey(),
+    key: text("key").notNull().unique(),
+    lastRequest: integer("last_request").notNull(),
+  },
+  // Index lastRequest so periodic expired-row sweeps avoid full table scans.
+  // 为 last_request 建立索引，避免限流过期清理触发全表扫描。
+  (t) => [index("idx_rate_limit_last_request").on(t.lastRequest)],
+);
 
 export const passkey = table(
   "passkey",
@@ -370,7 +376,14 @@ export const order = table(
   },
   (t) => [
     index("idx_order_user_status_payment_type").on(t.userId, t.status, t.paymentType),
-    index("idx_order_transaction_provider").on(t.transactionId, t.paymentProvider),
+    // Partial unique index prevents duplicate renewal/webhook orders per provider transaction.
+    // 部分唯一索引防止同一支付渠道交易号并发重放时产生重复订单。
+    uniqueIndex("uq_order_transaction_provider")
+      .on(t.transactionId, t.paymentProvider)
+      .where(sql`${t.transactionId} is not null`),
+    // Index paymentSessionId used by webhook order lookup.
+    // 为 Webhook 订单匹配查询的 payment_session_id 字段建立索引。
+    index("idx_order_payment_session_id").on(t.paymentSessionId),
     index("idx_order_created_at").on(t.createdAt),
   ],
 );
