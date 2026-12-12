@@ -2,8 +2,8 @@ import { useForm } from "@tanstack/react-form";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useTranslation } from "@openstarter/i18n-mobile";
-import { Button, Card, CardContent, CardTitle, Field, Text } from "@openstarter/ui-mobile";
+import { useTranslation } from "@/i18n";
+import { Button, Card, CardContent, CardTitle, Field, Text } from "@/components/ui";
 import z from "zod";
 
 import { Screen } from "@/components/ui/screen";

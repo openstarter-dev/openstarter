@@ -1,4 +1,4 @@
-// @openstarter/i18n-mobile —— 移动端专用的 i18next 翻译资源与运行时。
+// src/i18n —— 移动端专用的 i18next 翻译资源与运行时。
 // 与 packages/i18n/web（Web/扩展端，inlang/Paraglide）相互独立：
 // 移动端采用 i18next + react-i18next，本包统一持有 i18next 技术栈（依赖声明、
 // 运行时初始化、resources 与 locale 常量），消息文件（messages/{locale}.json）

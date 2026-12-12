@@ -1,5 +1,5 @@
 // 基础语义色走 CSS 变量（见 ./global.css 的 :root / .dark），随 setColorScheme
-// 自动切换 —— reusables 组件（@openstarter/ui-mobile）直接消费这些 token。
+// 自动切换 —— reusables 组件（@/components/ui）直接消费这些 token。
 // 历史的 dark- 前缀 token（dark 对象）仅为存量 className 保留，新代码勿用。
 const dark = {
   accent: "#404040",
@@ -21,8 +21,8 @@ const dark = {
 };
 
 module.exports = {
-  // @openstarter/ui-mobile 的组件源码也要被扫描，否则 Tailwind 不会产出对应样式。
-  content: ["./src/**/*.{js,jsx,ts,tsx}", "../../packages/ui/mobile/src/**/*.{js,jsx,ts,tsx}"],
+  // @/components/ui 的组件源码也要被扫描，否则 Tailwind 不会产出对应样式。
+  content: ["./src/**/*.{js,jsx,ts,tsx}", "./src/components/ui/**/*.{js,jsx,ts,tsx}"],
   darkMode: "class",
   presets: [require("nativewind/preset")],
   theme: {

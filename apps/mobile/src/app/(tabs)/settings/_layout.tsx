@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { useTranslation } from "@openstarter/i18n-mobile";
+import { useTranslation } from "@/i18n";
 
 export default function SettingsLayout() {
   const { t } = useTranslation();

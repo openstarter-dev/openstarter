@@ -1,4 +1,4 @@
-import { useTranslation } from "@openstarter/i18n-mobile";
+import { useTranslation } from "@/i18n";
 import { Text, View } from "react-native";
 
 import { Screen } from "./ui/screen";

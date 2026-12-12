@@ -7,7 +7,7 @@ import { PaywallResult } from "../../../types";
 import { toPaywallResult } from "./to-paywall-result";
 
 import type { PaywallCallbacks } from "../../../types";
-import type { Override } from "@openstarter/shared/types";
+import type { Override } from "@/lib/types";
 import type { CustomerInfo } from "react-native-purchases";
 import type { PresentPaywallParams } from "react-native-purchases-ui";
 

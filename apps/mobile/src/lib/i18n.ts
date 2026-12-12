@@ -1,4 +1,4 @@
-import { i18next, initI18next, type SupportedLocale } from "@openstarter/i18n-mobile";
+import { i18next, initI18next, type SupportedLocale } from "@/i18n";
 import { useCallback, useState } from "react";
 
 import { getLocales } from "expo-localization";

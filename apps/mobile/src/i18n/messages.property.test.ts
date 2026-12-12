@@ -5,11 +5,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const enJson = JSON.parse(readFileSync(join(here, "..", "messages", "en.json"), "utf8")) as Record<
+const enJson = JSON.parse(readFileSync(join(here, "..", "..", "messages", "en.json"), "utf8")) as Record<
   string,
   unknown
 >;
-const zhJson = JSON.parse(readFileSync(join(here, "..", "messages", "zh.json"), "utf8")) as Record<
+const zhJson = JSON.parse(readFileSync(join(here, "..", "..", "messages", "zh.json"), "utf8")) as Record<
   string,
   unknown
 >;

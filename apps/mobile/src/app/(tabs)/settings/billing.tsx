@@ -1,6 +1,6 @@
 import { isAvailable, useCustomer } from "@/billing";
-import { Button, Card, CardContent, CardTitle, Text } from "@openstarter/ui-mobile";
-import { useTranslation } from "@openstarter/i18n-mobile";
+import { Button, Card, CardContent, CardTitle, Text } from "@/components/ui";
+import { useTranslation } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 

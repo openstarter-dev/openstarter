@@ -31,3 +31,4 @@ export * from "./textarea";
 export * from "./toggle-group";
 export * from "./toggle";
 export * from "./tooltip";
+export { PortalHost } from "@rn-primitives/portal";

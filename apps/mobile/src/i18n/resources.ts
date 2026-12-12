@@ -1,5 +1,5 @@
-import en from "../messages/en.json";
-import zh from "../messages/zh.json";
+import en from "../../messages/en.json";
+import zh from "../../messages/zh.json";
 
 // i18next 资源结构：{ 语言: { 命名空间: { 键: 文案 } } }。
 // 键为带命名空间前缀的扁平字符串（如 "common.sign.sign_in_title"），

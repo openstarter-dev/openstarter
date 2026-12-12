@@ -1,5 +1,5 @@
-import { useTranslation } from "@openstarter/i18n-mobile";
-import { Button, Card, CardContent, Text } from "@openstarter/ui-mobile";
+import { useTranslation } from "@/i18n";
+import { Button, Card, CardContent, Text } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 

@@ -1,11 +1,6 @@
-import {
-  createAuthClient,
-  emailOTPClient,
-  expoClient,
-  magicLinkClient,
-  setupExpoFocusManager,
-  setupExpoOnlineManager,
-} from "@openstarter/auth/client/native";
+import { emailOTPClient, magicLinkClient } from "better-auth/client/plugins";
+import { expoClient, setupExpoFocusManager, setupExpoOnlineManager } from "@better-auth/expo/client";
+import { createAuthClient } from "better-auth/react";
 import { getItem, getItemAsync, setItem, setItemAsync } from "expo-secure-store";
 
 import { getEnv } from "./env";

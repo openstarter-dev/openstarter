@@ -3,7 +3,7 @@ import { usePlacement } from "expo-superwall";
 import { toPaywallResult } from "./to-paywall-result";
 
 import type { PaywallCallbacks } from "../../../types";
-import type { Override } from "@openstarter/shared/types";
+import type { Override } from "@/lib/types";
 import type { RegisterPlacementArgs, usePlacementCallbacks } from "expo-superwall";
 
 type UsePaywallArgs = Override<PaywallCallbacks, usePlacementCallbacks>;

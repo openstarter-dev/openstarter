@@ -1,6 +1,6 @@
-import type { SupportedLocale } from "@openstarter/i18n-mobile";
-import { SUPPORTED_LOCALES, useTranslation } from "@openstarter/i18n-mobile";
-import { Button, Card, CardContent, CardTitle, Text } from "@openstarter/ui-mobile";
+import type { SupportedLocale } from "@/i18n";
+import { SUPPORTED_LOCALES, useTranslation } from "@/i18n";
+import { Button, Card, CardContent, CardTitle, Text } from "@/components/ui";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";

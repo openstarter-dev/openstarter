@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { View } from "react-native";
-import { useTranslation } from "@openstarter/i18n-mobile";
-import { Badge, Button, Card, CardContent, CardTitle, Text } from "@openstarter/ui-mobile";
+import { useTranslation } from "@/i18n";
+import { Badge, Button, Card, CardContent, CardTitle, Text } from "@/components/ui";
 
 import { Screen } from "@/components/ui/screen";
 import { Spinner } from "@/components/ui/spinner";

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useTranslation } from "@openstarter/i18n-mobile";
-import { Button, Text } from "@openstarter/ui-mobile";
+import { useTranslation } from "@/i18n";
+import { Button, Text } from "@/components/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 

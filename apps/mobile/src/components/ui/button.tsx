@@ -1,6 +1,6 @@
 import { TextClassContext } from "./text";
 import { cn } from "../../lib/utils";
-import { cva, type VariantProps } from "@openstarter/ui-shared";
+import { cva, type VariantProps } from "../../lib/utils";
 import { Platform, Pressable } from "react-native";
 
 const buttonVariants = cva(

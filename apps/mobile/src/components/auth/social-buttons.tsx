@@ -1,5 +1,5 @@
-import { useTranslation } from "@openstarter/i18n-mobile";
-import { Button, Text } from "@openstarter/ui-mobile";
+import { useTranslation } from "@/i18n";
+import { Button, Text } from "@/components/ui";
 import { View } from "react-native";
 
 import { authClient } from "@/lib/auth-client";

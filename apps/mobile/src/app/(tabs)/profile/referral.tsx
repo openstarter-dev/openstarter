@@ -1,11 +1,11 @@
-import { useTranslation } from "@openstarter/i18n-mobile";
+import { useTranslation } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Clipboard, Pressable, Share, View } from "react-native";
 import { useState } from "react";
 
 import { Screen } from "@/components/ui/screen";
 import { Spinner } from "@/components/ui/spinner";
-import { Button, Card, CardContent, CardTitle, Text } from "@openstarter/ui-mobile";
+import { Button, Card, CardContent, CardTitle, Text } from "@/components/ui";
 import { apiClient } from "@/lib/api";
 
 const PAGE_SIZE = 20;
