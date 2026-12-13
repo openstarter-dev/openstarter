@@ -13,7 +13,7 @@ export const SUPPORTED_LOCALES = ["en", "zh"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 // 基准/兜底默认语言（对应 project.inlang 的 baseLocale）。运行时可由 VITE_DEFAULT_LOCALE
-// 覆盖（见 @openstarter/i18n/server 的 getLocaleFromRequest），此常量为无配置时的回落值。
+// 覆盖（见 src/i18n/server 的 getLocaleFromRequest），此常量为无配置时的回落值。
 export const DEFAULT_LOCALE: SupportedLocale = "en";
 
 // 翻译键类型：en/zh 消息文件覆盖相同键集合（R23.5）。此处以 string 承载，

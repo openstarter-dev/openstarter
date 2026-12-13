@@ -1,4 +1,4 @@
-// @openstarter/i18n-extension —— 浏览器插件端专用的精简消息目录与运行时工具。
+// src/i18n —— 浏览器插件端专用的精简消息目录与运行时工具。
 // 与 packages/i18n/web（Web 端，inlang/Paraglide）相互独立：插件端采用 @wxt-dev/i18n
 // （browser.i18n 封装），locales/{locale}.json 由 wxt.config.ts 的 i18n.localesDir 直接
 // 指向本目录，构建时编译为扩展的 _locales/<locale>/messages.json；本目录另提供同一份

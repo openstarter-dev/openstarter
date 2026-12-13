@@ -1,6 +1,6 @@
 /**
  * API 客户端封装：统一组装 Bearer 头、解包 `{ code, message, data? }` 响应信封
- * （对齐 @openstarter/shared），并把 HTTP/语义错误映射到 CLI 错误类与退出码。
+ * （对齐 apps/web/src/shared），并把 HTTP/语义错误映射到 CLI 错误类与退出码。
  *
  * 不依赖 Hono RPC 类型（CLI 保持轻量与快启动）；仅做 fetch 包装 + 信封解包。
  */

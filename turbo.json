@@ -88,26 +88,6 @@
         "dependencies": {
           "deny": ["app"]
         }
-      },
-      "platform:web": {
-        "dependencies": {
-          "deny": ["platform:mobile", "platform:extension"]
-        }
-      },
-      "platform:mobile": {
-        "dependencies": {
-          "deny": ["platform:web", "platform:extension"]
-        }
-      },
-      "platform:extension": {
-        "dependencies": {
-          "deny": ["platform:web", "platform:mobile"]
-        }
-      },
-      "core": {
-        "dependencies": {
-          "deny": ["platform:mobile", "platform:extension", "app"]
-        }
       }
     }
   }

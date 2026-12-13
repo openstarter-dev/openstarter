@@ -85,6 +85,7 @@
     "typescript": "catalog:",
     "vite": "^8.0.8",
     "vitest": "4.1.10",
-    "wrangler": "^4.162.0"
+    "wrangler": "^4.162.0",
+    "tailwindcss": "^4.2.2"
   }
 }

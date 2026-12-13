@@ -2,7 +2,7 @@
  * CLI 共享类型定义。
  *
  * 仅描述 CLI 侧关心的数据形状：本地配置结构、OAuth 2.0 设备授权（RFC 8628）
- * 端点响应，以及 API 错误信封。服务端真实类型由 @openstarter/api 的 RPC 类型推导，
+ * 端点响应，以及 API 错误信封。服务端真实类型由 apps/web/src/api 的 RPC 类型推导，
  * CLI 不直接依赖服务端类型以保持启动开销与体积。
  */
 
@@ -44,7 +44,7 @@ export interface TokenResponse {
   token_type: string;
 }
 
-/** 统一 API 响应信封（对齐 @openstarter/shared 的 `{ code, message, data? }`）。 */
+/** 统一 API 响应信封（对齐 apps/web/src/shared 的 `{ code, message, data? }`）。 */
 export interface ApiResponse<TData = unknown> {
   code: number;
   data?: TData;

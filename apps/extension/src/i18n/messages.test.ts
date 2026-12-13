@@ -1,4 +1,4 @@
-// @openstarter/i18n-extension 消息目录测试。
+// src/i18n 消息目录测试。
 // 平价断言仿 packages/i18n/web/src/messages.property.test.ts(Property 48):
 // en/zh_CN 键集相等、值均为非空字符串;另覆盖 flatten 与 {name} 占位符替换的正确性。
 import { describe, expect, it } from "vitest";

@@ -37,8 +37,7 @@
     "db:generate": "turbo -F web db:generate",
     "db:migrate:local": "pnpm --filter web exec wrangler d1 migrations apply DB --local --persist-to .wrangler/state",
     "db:migrate": "pnpm db:migrate:local",
-    "deploy": "turbo -F web deploy",
-    "gen:package": "node scripts/gen-package.mjs"
+    "deploy": "turbo -F web deploy"
   },
   "devDependencies": {
     "@types/node": "catalog:",

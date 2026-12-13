@@ -21,27 +21,27 @@ openstarter is a production-ready full-stack SaaS starter built with:
 
 ```
 openstarter/
-├── apps/                  # Client applications
+├── apps/                  # Client applications — each app owns everything it needs
 │   ├── web/               # TanStack Start (SSR, file-based routing) — hosts the full
-│   │                      # backend in src/api (Hono RPC, Drizzle db layer,
-│   │                      # better-auth, billing, email; mounted at /api/*)
-│   ├── desktop/           # Electron + React
-│   ├── mobile/            # Expo Router (React Native)
-│   ├── extension/         # WXT + React
+│   │                      # backend in src/api (Hono RPC, Drizzle db layer, better-auth,
+│   │                      # billing, email; mounted at /api/*), the shared helpers in
+│   │                      # src/shared, i18n in src/i18n (+ project.inlang + messages/
+│   │                      # at the app root, Paraglide compiled to src/i18n/compiled),
+│   │                      # and the shadcn ui kit in src/components/ui
+│   ├── desktop/           # Electron + React (minimal ui subset in renderer components/ui)
+│   ├── mobile/            # Expo Router (React Native) — src/i18n (i18next), nativewind
+│   │                      # reusables in src/components/ui
+│   ├── extension/         # WXT + React (src/i18n + locales/, minimal ui subset)
 │   ├── cli/               # Command-line interface
 │   └── mini-app/          # Taro (WeChat Mini App)
 │
-├── packages/              # Shared libraries (published as @openstarter/*)
-│   ├── auth/              # Better-Auth clients only (client/{web,native,taro}) + rbac/access
-│   ├── i18n/              # Per-platform i18n
-│   │   ├── web/           # @openstarter/i18n-web (web app + api server-side locale, inlang/Paraglide)
-│   │   ├── extension/     # @openstarter/i18n-extension (extension, @wxt-dev/i18n)
-│   │   └── mobile/        # @openstarter/i18n-mobile (mobile-specific, i18next)
-│   ├── shared/            # Constants, validators, utilities, logger, config
-│   └── ui/                # shadcn components + Tailwind; split by platform into ui/{web,mobile}
-│
-└── scripts/               # env setup, gen-package scaffolder, desktop runner, shared vitest config
+└── scripts/               # env setup, desktop runner, shared vitest config
 ```
+
+There is no `packages/` directory: the former `@openstarter/*` shared libraries
+(shared / auth clients / per-platform i18n / ui kits) were inlined into the
+apps that consumed them. Cross-app code reuse is intentionally not shared
+through a workspace package anymore.
 
 ## API Architecture (`apps/web/src/api/`)
 
@@ -208,7 +208,7 @@ Extension / mobile / mini-app / cli / desktop read the web app address from
 `apps/web/.env` at build time; `OPENSTARTER_API_URL`
 stays available as an explicit override for CI/deployments. See apps/web
 (server-side: better-auth, payment providers, credits, referral)
-and packages/auth (client-side) for app-specific env vars.
+and the per-app auth clients (client-side) for app-specific env vars.
 
 ## Code Conventions
 
@@ -256,11 +256,12 @@ unwrapping) — see `apps/mobile/src/lib/api.ts`, `apps/extension/src/lib/api.ts
 
 - Server setup in `apps/web/src/api/modules/auth/server.ts` (betterAuth() runs
   at module top level; `src/api` is the sole db consumer)
-- Web client in `packages/auth/src/client/web.ts` (uses fetch/cookies)
-- Mobile client in `packages/auth/src/client/native.ts` (@better-auth/expo);
-  Taro client in `packages/auth/src/client/taro.ts`
-- Shared access-control definitions in `packages/auth/src/rbac/access.ts`
-  (`@openstarter/auth/rbac/access` — imported by both the api rbac middleware
+- Web client in `apps/web/src/lib/auth-client.ts` (uses fetch/cookies);
+  extension has its own inlined client in `apps/extension/src/lib/auth-client.ts`
+- Mobile client in `apps/mobile/src/lib/auth-client.ts` (@better-auth/expo);
+  Taro client in `apps/mini-app/src/lib/auth-client.ts` (better-auth/client)
+- Shared access-control definitions in `apps/web/src/shared/rbac.ts`
+  (`platformAc`/`platformRoles` — imported by both the api rbac middleware
   and the web admin client)
 - All OAuth, passkey, 2FA configured at init time
 
@@ -292,7 +293,7 @@ unwrapping) — see `apps/mobile/src/lib/api.ts`, `apps/extension/src/lib/api.ts
 
 - **Unit tests** — colocated as `.test.ts` next to source
 - **Property tests** — property tests are colocated as `*.property.test.ts` next to the source they cover, written as plain parameterized tests (no extra libraries)
-- **Coverage** — CI runs `turbo run test:coverage` (single pass, no separate test job). Repo-level thresholds live in the root `vitest.config.ts` and are intentionally low today (they gate against gross regressions, not a quality bar); the long-term goal is 80%+ for critical paths (auth, billing, api — all three suites run in the web app's `api` vitest project since the auth-server/billing-web merge). UI-component packages (e.g. `packages/ui/web`) are included in the aggregate but largely untested — exclude or test before raising thresholds.
+- **Coverage** — CI runs `turbo run test:coverage` (single pass, no separate test job). Repo-level thresholds live in the root `vitest.config.ts` and are intentionally low today (they gate against gross regressions, not a quality bar); the long-term goal is 80%+ for critical paths (auth, billing, api — all three suites run in the web app's `api` vitest project since the auth-server/billing-web merge). Presentational ui component files inside the apps are included in the aggregate but largely untested — exclude or test before raising thresholds.
 - **docs/** is git-ignored (local-only notes; operations plans included). Do not expect it in CI or a fresh clone.
 
 Run specific test:
@@ -324,4 +325,4 @@ cloud database (drizzle-kit config lives in `apps/web`).
 | Env vars not loaded     | Create `apps/web/.env`; each entry point reads it (see Environment above)             |
 | Module resolution fails | `rm -rf node_modules && pnpm install`                                                 |
 | Type errors in IDE      | `pnpm check-types`; restart TS server                                                 |
-| Tests fail on import    | Verify workspace alias in `tsconfig.json` (check `@openstarter/*` → `packages/*/src`) |
+| Tests fail on import    | Verify app path alias in `tsconfig.json` (web/mobile/mini-app use `@/*` → `src/*`) |

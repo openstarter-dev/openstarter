@@ -1,6 +1,6 @@
 // Zero-runtime type-only API response DTO contracts shared across non-web clients.
 // 零运行时开销的纯类型 API 响应 DTO 契约，供 Mobile/Extension/Mini-App/Desktop 等非 Web 客户端共享，
-// 在不引入 @openstarter/api 服务端依赖图的前提下保持跨端字段契约一致。
+// 在不引入 src/api 服务端依赖图的前提下保持跨端字段契约一致。
 
 // Serialized ISO-8601 timestamp string returned by JSON endpoints.
 // JSON 接口序列化后的 ISO-8601 时间戳字符串。
