@@ -19,7 +19,7 @@ export type UpdateSubscription = Partial<
   Omit<NewSubscription, "id" | "subscriptionNo" | "createdAt">
 >;
 
-const CURRENT_SUBSCRIPTION_STATUSES = [
+export const CURRENT_SUBSCRIPTION_STATUSES = [
   SubscriptionStatus.ACTIVE,
   SubscriptionStatus.PENDING_CANCEL,
   SubscriptionStatus.TRIALING,
@@ -153,8 +153,14 @@ export async function updateBySubscriptionNo(
   subscriptionNo: string,
   data: UpdateSubscription,
 ): Promise<Subscription | undefined> {
-  await db().update(subscription).set(data).where(eq(subscription.subscriptionNo, subscriptionNo));
-  return findBySubscriptionNo(subscriptionNo);
+  // Use RETURNING to avoid a second D1 round-trip after updating.
+  // 使用 RETURNING 省去更新后的第二次 D1 回查。
+  const [updated] = await db()
+    .update(subscription)
+    .set(data)
+    .where(eq(subscription.subscriptionNo, subscriptionNo))
+    .returning();
+  return updated;
 }
 
 export type CancelSubscriptionParams = {

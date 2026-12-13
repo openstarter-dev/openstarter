@@ -1,8 +1,9 @@
 import { type NewPost, type Post, post } from "../../db/schema";
 import { db } from "../../db/server";
 import { getUuid } from "@/shared/id";
-import { and, count, desc, eq, isNull, like, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, isNull, or, type SQL } from "drizzle-orm";
 
+import { containsLike } from "../../lib/sql";
 import { SlugConflictError } from "./errors";
 import { PostStatus, PostType } from "../../schema/content/posts";
 
@@ -133,9 +134,7 @@ export async function createPost(input: CreatePostInput): Promise<Post> {
     sort: input.sort ?? 0,
   };
 
-  await db().insert(post).values(record);
-
-  const created = await getPostById(id);
+  const [created] = await db().insert(post).values(record).returning();
   if (!created) {
     throw new Error("Failed to load post after creation");
   }
@@ -188,10 +187,12 @@ export async function updatePost(id: string, input: UpdatePostInput): Promise<Po
   }
 
   if (Object.keys(patch).length > 0) {
-    await db()
+    const [updated] = await db()
       .update(post)
       .set(patch)
-      .where(and(eq(post.id, id), isNull(post.deletedAt)));
+      .where(and(eq(post.id, id), isNull(post.deletedAt)))
+      .returning();
+    return updated;
   }
 
   return getPostById(id);
@@ -217,23 +218,29 @@ export async function listPosts(params: ListPostsParams): Promise<ListPostsResul
     conditions.push(eq(post.status, params.status));
   }
   if (params.search !== undefined && params.search !== "") {
-    const term = `%${params.search}%`;
-    const searchCondition = or(like(post.title, term), like(post.slug, term));
+    // Escape LIKE wildcards so search strings match literally.
+    // 转义 LIKE 通配符，防止用户搜索中的 % / _ 触发意外全表匹配。
+    const searchCondition = or(
+      containsLike(post.title, params.search),
+      containsLike(post.slug, params.search),
+    );
     if (searchCondition) {
       conditions.push(searchCondition);
     }
   }
   const where = and(...conditions);
+  const database = db();
 
-  const [totalRow] = await db().select({ value: count() }).from(post).where(where);
-
-  const items = await db()
-    .select()
-    .from(post)
-    .where(where)
-    .orderBy(desc(post.updatedAt), desc(post.createdAt))
-    .limit(pageSize)
-    .offset(offset);
+  const [[totalRow], items] = await database.batch([
+    database.select({ value: count() }).from(post).where(where),
+    database
+      .select()
+      .from(post)
+      .where(where)
+      .orderBy(desc(post.updatedAt), desc(post.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+  ]);
 
   return { items, total: totalRow?.value ?? 0 };
 }
@@ -270,30 +277,32 @@ export async function listPublishedArticles(
 
   const conditions: SQL[] = publishedArticleConditions();
   if (params.category !== undefined && params.category !== "") {
-    conditions.push(like(post.categories, `%${params.category}%`));
+    conditions.push(containsLike(post.categories, params.category));
   }
   const where = and(...conditions);
+  const database = db();
 
-  const [totalRow] = await db().select({ value: count() }).from(post).where(where);
-
-  const items = await db()
-    .select({
-      id: post.id,
-      slug: post.slug,
-      title: post.title,
-      description: post.description,
-      image: post.image,
-      authorName: post.authorName,
-      authorImage: post.authorImage,
-      categories: post.categories,
-      createdAt: post.createdAt,
-      updatedAt: post.updatedAt,
-    })
-    .from(post)
-    .where(where)
-    .orderBy(desc(post.createdAt))
-    .limit(pageSize)
-    .offset(offset);
+  const [[totalRow], items] = await database.batch([
+    database.select({ value: count() }).from(post).where(where),
+    database
+      .select({
+        id: post.id,
+        slug: post.slug,
+        title: post.title,
+        description: post.description,
+        image: post.image,
+        authorName: post.authorName,
+        authorImage: post.authorImage,
+        categories: post.categories,
+        createdAt: post.createdAt,
+        updatedAt: post.updatedAt,
+      })
+      .from(post)
+      .where(where)
+      .orderBy(desc(post.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+  ]);
 
   return { items, total: totalRow?.value ?? 0 };
 }

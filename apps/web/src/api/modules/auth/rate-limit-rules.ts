@@ -40,6 +40,21 @@ function matchesPattern(pattern: string, path: string): boolean {
   return path.startsWith(prefix) && !path.slice(prefix.length).includes("/");
 }
 
+/**
+ * Normalize an auth URL or path (collapse slashes, strip trailing slash, lowercase) so
+ * path obfuscation cannot downgrade strict rate limits to the default tier.
+ * 规范化鉴权请求路径（折叠连续斜杠、去尾斜杠、转小写），防止通过大小写或重复斜杠绕过严格限流。
+ */
+export function normalizeAuthPath(urlOrPath: string): string {
+  let rawPath = urlOrPath;
+  if (urlOrPath.startsWith("http://") || urlOrPath.startsWith("https://")) {
+    rawPath = new URL(urlOrPath).pathname;
+  }
+  const collapsed = rawPath.replace(/\/+/g, "/").replace(/\/+$/, "").toLowerCase() || "/";
+  const authPrefix = "/api/auth";
+  return collapsed.startsWith(authPrefix) ? collapsed.slice(authPrefix.length) || "/" : collapsed;
+}
+
 export function resolveAuthRateLimitRule(path: string): AuthRateLimitRule {
   for (const [pattern, rule] of Object.entries(AUTH_RATE_LIMIT_RULES)) {
     if (matchesPattern(pattern, path)) {
@@ -63,6 +78,17 @@ export function readAuthRateLimiter(binding: string): RateLimiterBinding | undef
   return candidate && typeof candidate.limit === "function" ? candidate : undefined;
 }
 
+const REQUIRED_AUTH_RATE_LIMIT_BINDINGS = Array.from(
+  new Set([
+    AUTH_RATE_LIMIT_DEFAULT.binding,
+    ...Object.values(AUTH_RATE_LIMIT_RULES).map((rule) => rule.binding),
+  ]),
+);
+
 export function authRateLimitBindingAvailable(): boolean {
-  return readAuthRateLimiter(AUTH_RATE_LIMIT_DEFAULT.binding) !== undefined;
+  // Only disable Better-Auth's D1 fallback when every rate-limit tier binding is configured.
+  // 仅当全部限流分级绑定均就绪时才关闭 Better-Auth 的 D1 兜底，避免部分绑定缺失导致登录接口失防。
+  return REQUIRED_AUTH_RATE_LIMIT_BINDINGS.every(
+    (binding) => readAuthRateLimiter(binding) !== undefined,
+  );
 }

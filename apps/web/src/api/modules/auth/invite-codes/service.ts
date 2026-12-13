@@ -1,37 +1,23 @@
-import { randomBytes } from "node:crypto";
 import type { InviteCode } from "../../../db/schema";
 import { inviteCode, subscription, userInvite } from "../../../db/schema";
 import { db } from "../../../db/server";
-import { getUuid } from "@/shared/id";
+import { generateRandomCode, getUuid } from "@/shared/id";
 import { NodeEnv } from "@/shared/constants";
 import { createTtlCache } from "@/shared/ttl-cache";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { readEnv } from "../../../lib/env";
+import { CURRENT_SUBSCRIPTION_STATUSES } from "../../billing/subscriptions";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 12;
-const RANDOM_CHUNK_BYTES = 16;
-const BYTE_RANGE = 256;
 
 const DEFAULT_MAX_USES = 1;
 const DEFAULT_TRIAL_DAYS = 15;
 const MS_PER_DAY = 86_400_000;
 
 export function generateCode(): string {
-  const limit = BYTE_RANGE - (BYTE_RANGE % CODE_ALPHABET.length);
-  const out: string[] = [];
-  while (out.length < CODE_LENGTH) {
-    for (const b of randomBytes(RANDOM_CHUNK_BYTES)) {
-      if (out.length >= CODE_LENGTH) {
-        break;
-      }
-      if (b < limit) {
-        out.push(CODE_ALPHABET.charAt(b % CODE_ALPHABET.length));
-      }
-    }
-  }
-  return out.join("");
+  return generateRandomCode(CODE_ALPHABET, CODE_LENGTH);
 }
 
 function buildInviteCodeValues(params: {
@@ -131,60 +117,77 @@ async function redeemWithSqliteBatch(params: {
   const database = db();
   const redemptionId = getUuid();
   const trialEndsAt = new Date(params.now.getTime() + params.row.trialDays * MS_PER_DAY);
-  const insertRedemption = database.run(sql`
-    insert or ignore into ${userInvite}
-      (id, user_id, invite_code_id, activated_at, trial_ends_at)
-    select
-      ${sql.param(redemptionId, userInvite.id)},
-      ${sql.param(params.userId, userInvite.userId)},
-      ${inviteCode.id},
-      ${sql.param(params.now, userInvite.activatedAt)},
-      ${sql.param(trialEndsAt, userInvite.trialEndsAt)}
-    from ${inviteCode}
-    where ${inviteCode.code} = ${params.code}
-      and (${inviteCode.expiresAt} is null or ${inviteCode.expiresAt} > ${sql.param(params.now, inviteCode.expiresAt)})
-      and ${inviteCode.usedCount} < ${inviteCode.maxUses}
-      and not exists (
-        select 1 from ${userInvite}
-        where ${userInvite.userId} = ${params.userId}
-      )
-  `);
-  const incrementUse = database.run(sql`
-    update ${inviteCode}
-    set used_count = used_count + 1
-    where ${inviteCode.id} = (
-      select ${userInvite.inviteCodeId}
-      from ${userInvite}
-      where ${userInvite.id} = ${redemptionId}
+  // Atomically claim one usage slot FIRST via conditional UPDATE; only insert user_invite if claimed.
+  // 先通过条件 UPDATE 原子抢占邀请码使用名额，抢占成功后才插入 user_invite，彻底消除并发超卖。
+  const [claimed] = await database
+    .update(inviteCode)
+    .set({ usedCount: sql`${inviteCode.usedCount} + 1` })
+    .where(
+      and(
+        eq(inviteCode.code, params.code),
+        sql`${inviteCode.usedCount} < ${inviteCode.maxUses}`,
+        sql`(${inviteCode.expiresAt} is null or ${inviteCode.expiresAt} > ${sql.param(params.now, inviteCode.expiresAt)})`,
+      ),
     )
-      and ${inviteCode.usedCount} < ${inviteCode.maxUses}
-      and (${inviteCode.expiresAt} is null or ${inviteCode.expiresAt} > ${sql.param(params.now, inviteCode.expiresAt)})
-  `);
+    .returning();
 
-  await database.batch([insertRedemption, incrementUse]);
-
-  const [stored] = await database
-    .select()
-    .from(userInvite)
-    .where(eq(userInvite.userId, params.userId))
-    .limit(1);
-  if (stored) {
-    invalidateUserPlan(params.userId);
-    return { ok: true, trialEndsAt: stored.trialEndsAt };
+  if (!claimed) {
+    const [currentCode] = await database
+      .select()
+      .from(inviteCode)
+      .where(eq(inviteCode.code, params.code))
+      .limit(1);
+    if (!currentCode) {
+      return { error: "Invalid invite code", ok: false };
+    }
+    if (currentCode.expiresAt && currentCode.expiresAt.getTime() <= params.now.getTime()) {
+      return { error: "Invite code has expired", ok: false };
+    }
+    return { error: "Invite code has been fully used", ok: false };
   }
 
-  const [currentCode] = await database
-    .select()
-    .from(inviteCode)
-    .where(eq(inviteCode.code, params.code))
-    .limit(1);
-  if (!currentCode) {
-    return { error: "Invalid invite code", ok: false };
+  try {
+    const [inserted] = await database
+      .insert(userInvite)
+      .values({
+        activatedAt: params.now,
+        id: redemptionId,
+        inviteCodeId: claimed.id,
+        trialEndsAt,
+        userId: params.userId,
+      })
+      .onConflictDoNothing({ target: userInvite.userId })
+      .returning();
+
+    if (inserted) {
+      invalidateUserPlan(params.userId);
+      return { ok: true, trialEndsAt: inserted.trialEndsAt };
+    }
+
+    // Same user raced with themselves: release the extra claimed slot and return existing redemption.
+    // 同一用户并发重复兑换：释放多余抢占名额并返回已有兑换记录。
+    await database
+      .update(inviteCode)
+      .set({ usedCount: sql`max(0, ${inviteCode.usedCount} - 1)` })
+      .where(eq(inviteCode.id, claimed.id));
+
+    const [stored] = await database
+      .select()
+      .from(userInvite)
+      .where(eq(userInvite.userId, params.userId))
+      .limit(1);
+    if (stored) {
+      return { ok: true, trialEndsAt: stored.trialEndsAt };
+    }
+    return { error: "Invite code has been fully used", ok: false };
+  } catch (error) {
+    await database
+      .update(inviteCode)
+      .set({ usedCount: sql`max(0, ${inviteCode.usedCount} - 1)` })
+      .where(eq(inviteCode.id, claimed.id))
+      .catch(() => undefined);
+    throw error;
   }
-  if (currentCode.expiresAt && currentCode.expiresAt.getTime() <= params.now.getTime()) {
-    return { error: "Invite code has expired", ok: false };
-  }
-  return { error: "Invite code has been fully used", ok: false };
 }
 
 export async function redeemInviteCode(params: {
@@ -237,7 +240,13 @@ async function computeUserPlan(userId: string): Promise<UserPlanResult> {
     database
       .select()
       .from(subscription)
-      .where(and(eq(subscription.userId, userId), eq(subscription.status, "active")))
+      .where(
+        and(
+          eq(subscription.userId, userId),
+          inArray(subscription.status, [...CURRENT_SUBSCRIPTION_STATUSES]),
+          isNull(subscription.deletedAt),
+        ),
+      )
       .limit(1),
     database.select().from(userInvite).where(eq(userInvite.userId, userId)).limit(1),
   ]);

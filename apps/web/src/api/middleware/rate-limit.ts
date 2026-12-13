@@ -46,7 +46,9 @@ export function resolveIdentity(userId: string | undefined, headers: Headers): s
 
 async function hit(key: string, windowMs: number) {
   const now = Date.now();
-  const nowSql = sql`cast(${now} as bigint)`;
+  // SQLite uses integer affinity rather than PostgreSQL bigint.
+  // SQLite 使用 integer 类型而非 PostgreSQL 的 bigint。
+  const nowSql = sql`cast(${now} as integer)`;
   const expired = sql`${nowSql} - ${rateLimitTable.lastRequest} >= ${windowMs}`;
 
   const [row] = await db()

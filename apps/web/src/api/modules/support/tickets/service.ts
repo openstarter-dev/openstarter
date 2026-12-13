@@ -97,6 +97,24 @@ export function sanitizeAttachments(input: unknown): string[] | null {
     if (!(url.startsWith("/") || HTTP_URL_PATTERN.test(url))) {
       return null;
     }
+    // Block protocol-relative URLs (//evil.com, /\evil.com) and malformed http(s) URLs.
+    // 拦截协议相对路径与畸形 http(s) URL，防止开放重定向或 XSS 载荷注入。
+    if (url.startsWith("//") || url.startsWith("/\\")) {
+      return null;
+    }
+    if (HTTP_URL_PATTERN.test(url)) {
+      if (url.startsWith("http:///") || url.startsWith("https:///")) {
+        return null;
+      }
+      try {
+        const parsed = new URL(url);
+        if (!parsed.hostname) {
+          return null;
+        }
+      } catch {
+        return null;
+      }
+    }
     urls.push(url);
   }
   return urls;
@@ -246,8 +264,14 @@ export async function updateTicketStatus(
   id: string,
   status: TicketStatus,
 ): Promise<Ticket | undefined> {
-  await db().update(ticket).set({ status, updatedAt: new Date() }).where(eq(ticket.id, id));
-  return getTicketById(id);
+  // Use RETURNING to avoid a second D1 round-trip after updating status.
+  // 使用 RETURNING 省去状态更新后的第二次 D1 回查。
+  const [updated] = await db()
+    .update(ticket)
+    .set({ status, updatedAt: new Date() })
+    .where(eq(ticket.id, id))
+    .returning();
+  return updated;
 }
 
 export async function listUserTickets(

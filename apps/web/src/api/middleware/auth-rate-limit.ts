@@ -2,21 +2,21 @@ import { respErr } from "@/shared";
 import { logger } from "@/shared/logger";
 import { createMiddleware } from "hono/factory";
 
-import { readAuthRateLimiter, resolveAuthRateLimitRule } from "../modules/auth/rate-limit-rules";
+import {
+  AUTH_RATE_LIMIT_DEFAULT,
+  normalizeAuthPath,
+  readAuthRateLimiter,
+  resolveAuthRateLimitRule,
+} from "../modules/auth/rate-limit-rules";
 import { resolveIdentity } from "./rate-limit";
 
-const AUTH_PREFIX = "/api/auth";
 const STATUS_TOO_MANY_REQUESTS = 429;
 
-function toAuthPath(url: string): string {
-  const pathname = new URL(url).pathname.replace(/\/+$/, "") || "/";
-  return pathname.startsWith(AUTH_PREFIX) ? pathname.slice(AUTH_PREFIX.length) || "/" : pathname;
-}
-
 export const authRateLimit = createMiddleware(async (c, next) => {
-  const path = toAuthPath(c.req.url);
+  const path = normalizeAuthPath(c.req.url);
   const rule = resolveAuthRateLimitRule(path);
-  const limiter = readAuthRateLimiter(rule.binding);
+  const limiter =
+    readAuthRateLimiter(rule.binding) ?? readAuthRateLimiter(AUTH_RATE_LIMIT_DEFAULT.binding);
   if (!limiter) {
     await next();
     return;

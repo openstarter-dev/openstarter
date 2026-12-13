@@ -8,6 +8,7 @@ import { commission, referral, referralRelation } from "../../../db/schema";
 import { db } from "../../../db/server";
 
 import { manualCreateBody } from "../../../schema/admin/referral";
+import { generateReferralCode } from "../../referral/service";
 
 export async function settleCommission(params: {
   adminUserId: string;
@@ -18,15 +19,26 @@ export async function settleCommission(params: {
   ok: boolean;
   transactionNo?: string;
 }> {
-  const { adminUserId, commissionId } = params;
-  const [claimed] = await db()
+  const { adminUserId, commissionId, note } = params;
+  const deterministicTxNo = `commission-settle:${commissionId}`;
+  const database = db();
+
+  // Persist deterministic transactionNo and optional note on atomic claim to prevent double grants.
+  // 在原子抢占时同步写入确定性 transactionNo 与可选 note，消除第 3 次回写导致的重复发分风险。
+  const [claimed] = await database
     .update(commission)
-    .set({ settledAt: new Date(), settledBy: adminUserId, status: CommissionStatus.SETTLED })
+    .set({
+      settledAt: new Date(),
+      settledBy: adminUserId,
+      status: CommissionStatus.SETTLED,
+      transactionNo: deterministicTxNo,
+      ...(note !== undefined ? { note } : {}),
+    })
     .where(and(eq(commission.id, commissionId), eq(commission.status, CommissionStatus.PENDING)))
     .returning();
 
   if (!claimed) {
-    const [row] = await db()
+    const [row] = await database
       .select()
       .from(commission)
       .where(eq(commission.id, commissionId))
@@ -39,19 +51,29 @@ export async function settleCommission(params: {
     const granted = await grant({
       credits: claimed.commissionCredits,
       description: `Referral commission for order ${claimed.orderNo}`,
+      idempotent: true,
       orderNo: claimed.orderNo,
       scene: "referral",
+      transactionNo: deterministicTxNo,
       userId: claimed.referrerId,
     });
-    await db()
-      .update(commission)
-      .set({ transactionNo: granted.transactionNo })
-      .where(eq(commission.id, commissionId));
-    return { ok: true, transactionNo: granted.transactionNo };
+    const resolvedTxNo = granted?.transactionNo ?? deterministicTxNo;
+    if (resolvedTxNo !== deterministicTxNo) {
+      await database
+        .update(commission)
+        .set({ transactionNo: resolvedTxNo })
+        .where(eq(commission.id, commissionId));
+    }
+    return { ok: true, transactionNo: resolvedTxNo };
   } catch (err) {
-    await db()
+    await database
       .update(commission)
-      .set({ settledAt: null, settledBy: null, status: CommissionStatus.PENDING })
+      .set({
+        settledAt: null,
+        settledBy: null,
+        status: CommissionStatus.PENDING,
+        transactionNo: null,
+      })
       .where(eq(commission.id, commissionId));
     logger.error("[referral] 结算发分失败，已回滚为 pending", err);
     return { error: "GRANT_FAILED", ok: false };
@@ -136,15 +158,6 @@ export async function setCustomRate(params: {
   return { ok: true };
 }
 
-const CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-function generateReferralCode(): string {
-  let code = "";
-  for (let i = 0; i < 8; i += 1) {
-    code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
-  }
-  return code;
-}
-
 export interface ListCommissionsParams {
   page: number;
   pageSize: number;
@@ -160,17 +173,18 @@ export async function listCommissions(
   params: ListCommissionsParams,
 ): Promise<ListCommissionsResult> {
   const { page, pageSize, status } = params;
+  const database = db();
   const where = status ? eq(commission.status, status) : undefined;
 
-  const [items, totalRows] = await Promise.all([
-    db()
+  const [items, totalRows] = await database.batch([
+    database
       .select()
       .from(commission)
       .where(where)
       .orderBy(desc(commission.createdAt))
       .limit(pageSize)
       .offset((page - 1) * pageSize),
-    db().select({ value: count() }).from(commission).where(where),
+    database.select({ value: count() }).from(commission).where(where),
   ]);
 
   return { items, total: Number(totalRows[0]?.value ?? 0) };
@@ -188,15 +202,16 @@ export interface ListRelationsResult {
 
 export async function listRelations(params: ListRelationsParams): Promise<ListRelationsResult> {
   const { page, pageSize } = params;
+  const database = db();
 
-  const [items, totalRows] = await Promise.all([
-    db()
+  const [items, totalRows] = await database.batch([
+    database
       .select()
       .from(referralRelation)
       .orderBy(desc(referralRelation.createdAt))
       .limit(pageSize)
       .offset((page - 1) * pageSize),
-    db().select({ value: count() }).from(referralRelation),
+    database.select({ value: count() }).from(referralRelation),
   ]);
 
   return { items, total: Number(totalRows[0]?.value ?? 0) };

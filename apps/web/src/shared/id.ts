@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { SnowflakeIdv1 } from "simple-flakeid";
 import { v4 as uuidv4 } from "uuid";
 
@@ -19,6 +19,34 @@ function getSnowflakeGenerator(): SnowflakeIdv1 {
 // Upper bound for 6 base-36 characters (36^6)
 // 6 位 36 进制随机字符的数值上限（36^6）
 const UNI_SEQ_RANDOM_MAX = 36 ** 6;
+const BYTE_RANGE = 256;
+const RANDOM_CODE_CHUNK_BYTES = 16;
+
+/**
+ * Generate a rejection-sampled CSPRNG code from the given alphabet without modulo bias.
+ * 使用加密安全随机数与拒绝采样从指定字母表生成无模偏差的随机码。
+ */
+export function generateRandomCode(alphabet: string, length: number): string {
+  if (alphabet.length === 0 || alphabet.length > BYTE_RANGE) {
+    throw new RangeError("alphabet length must be between 1 and 256");
+  }
+  if (!Number.isSafeInteger(length) || length <= 0) {
+    throw new RangeError("code length must be a positive integer");
+  }
+  const limit = BYTE_RANGE - (BYTE_RANGE % alphabet.length);
+  const out: string[] = [];
+  while (out.length < length) {
+    for (const byte of randomBytes(RANDOM_CODE_CHUNK_BYTES)) {
+      if (out.length >= length) {
+        break;
+      }
+      if (byte < limit) {
+        out.push(alphabet.charAt(byte % alphabet.length));
+      }
+    }
+  }
+  return out.join("");
+}
 
 /**
  * Generate a UUID v4 string.

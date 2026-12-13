@@ -86,9 +86,7 @@ export async function createTaxonomy(input: CreateTaxonomyInput): Promise<Taxono
     sort: input.sort ?? 0,
   };
 
-  await db().insert(taxonomy).values(record);
-
-  const created = await getTaxonomyById(id);
+  const [created] = await db().insert(taxonomy).values(record).returning();
   if (!created) {
     throw new Error("Failed to load taxonomy after creation");
   }
@@ -132,10 +130,12 @@ export async function updateTaxonomy(
   }
 
   if (Object.keys(patch).length > 0) {
-    await db()
+    const [updated] = await db()
       .update(taxonomy)
       .set(patch)
-      .where(and(eq(taxonomy.id, id), isNull(taxonomy.deletedAt)));
+      .where(and(eq(taxonomy.id, id), isNull(taxonomy.deletedAt)))
+      .returning();
+    return updated;
   }
 
   return getTaxonomyById(id);
@@ -164,16 +164,18 @@ export async function listTaxonomy(params: ListTaxonomyParams): Promise<ListTaxo
     conditions.push(eq(taxonomy.parentId, params.parentId));
   }
   const where = and(...conditions);
+  const database = db();
 
-  const [totalRow] = await db().select({ value: count() }).from(taxonomy).where(where);
-
-  const items = await db()
-    .select()
-    .from(taxonomy)
-    .where(where)
-    .orderBy(asc(taxonomy.sort), asc(taxonomy.createdAt))
-    .limit(pageSize)
-    .offset(offset);
+  const [[totalRow], items] = await database.batch([
+    database.select({ value: count() }).from(taxonomy).where(where),
+    database
+      .select()
+      .from(taxonomy)
+      .where(where)
+      .orderBy(asc(taxonomy.sort), asc(taxonomy.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+  ]);
 
   return { items, total: totalRow?.value ?? 0 };
 }
