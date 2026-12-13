@@ -43,24 +43,26 @@ boring 80% that every SaaS needs but nobody wants to build:
 - **Production-ready, not demo-ready** — Billing webhooks, credit revocation,
   permission matching, email fallbacks, no-FOUC theming. The edge cases are
   already handled.
-- **Truly full-stack, truly typed** — One Node server serves both the app and
-  the API; Hono RPC gives you autocomplete from database schema to UI.
+- **Truly full-stack, truly typed** — One worker serves both the app and the API
+  (Cloudflare Workers via the official `@cloudflare/vite-plugin`); Hono RPC gives
+  you autocomplete from database schema to UI.
 - **Multi-platform by default** — Your indie SaaS probably needs a CLI, a
   browser extension, or a mini-app eventually. They're already in the monorepo,
   sharing auth and API.
 - **Batteries included, swappable** — Cloudflare D1 by default (sqlite locally,
   no external database needed), pluggable email providers.
 - **Indie-hacker friendly** — One `.env` (`apps/web/.env`) for the shared API URL,
-  one command to run everything, deploy anywhere Node runs.
+  one command to run everything, one command to deploy to Cloudflare Workers.
 
 ## Tech Stack
 
 | Layer     | Technology                                                            |
 | --------- | --------------------------------------------------------------------- |
 | Framework | TanStack Start + TanStack Router (file-based, SSR)                    |
+| Hosting   | Cloudflare Workers (official `@cloudflare/vite-plugin`, workerd everywhere) |
 | Backend   | Hono (mounted at `/api/*`, RPC client)                                |
 | Auth      | Better-Auth (sessions, OAuth, 2FA, passkey, orgs)                     |
-| Database  | Drizzle ORM — Cloudflare D1 (default, local sqlite in dev)            |
+| Database  | Drizzle ORM — Cloudflare D1 (real D1 in local dev too, via workerd)   |
 | UI        | shadcn + Base UI primitives, Tailwind CSS v4, next-themes             |
 | Monorepo  | Turborepo + pnpm workspaces                                           |
 | Desktop   | Electron (electron-builder + auto-update)                             |
@@ -77,32 +79,30 @@ boring 80% that every SaaS needs but nobody wants to build:
 
 ```
 openstarter/
-├── apps/
-│   ├── web/         # Full-stack app (TanStack Start + Hono server routes)
+├── apps/                  # each app owns everything it needs — no shared packages
+│   ├── web/               # full-stack app (TanStack Start SSR + Hono backend at /api/*)
 │   │   └── src/
+│   │       ├── api/                 # backend: Hono RPC, Drizzle db layer (D1), better-auth,
+│   │       │                        # billing, email, MCP — the whole server
+│   │       ├── shared/              # resp / logger / id / hash / contracts + rbac helpers
+│   │       ├── i18n/                # Paraglide runtime (messages/ at the app root)
+│   │       ├── components/ui/       # shadcn ui kit
 │   │       ├── routes/_marketing/   # public marketing pages
 │   │       ├── routes/_auth-pages/  # login (centered, no chrome)
 │   │       ├── routes/_app/         # authenticated app (sidebar shell)
 │   │       ├── routes/admin/        # admin console
 │   │       ├── routes/blog/         # blog (SSR via RPC)
-│   │       ├── components/          # marketing / app / admin / blog / theme / auth
-│   │       └── lib/                 # branding, SEO, permissions, i18n
-│   ├── cli/         # CLI tool (device auth login + CRUD)
-│   ├── desktop/     # Electron shell (loads web remotely)
-│   ├── mobile/      # Expo React Native app
-│   ├── extension/   # Chrome browser extension (WXT + React)
-│   └── mini-app/    # WeChat mini-app (Taro)
-├── packages/
-│   ├── api/         # Hono app (20+ routes) + AppType for RPC; hosts the DB layer
-│   │                # (Drizzle schema, D1 migrations), better-auth server, billing,
-│   │                # transactional email (React Email templates)
-│   ├── auth/        # Better-Auth clients (web/native/taro) + RBAC access definitions
-│   ├── shared/      # Response envelope, logging, ID, hash, config
-│   ├── ui/          # Shared UI components (web + mobile per-platform)
-│   └── i18n/        # Internationalization (inlang/Paraglide)
-│       ├── web/     # @openstarter/i18n-web — web app + api shared
-│       └── mobile/  # @openstarter/i18n-mobile — mobile-specific messages
+│   │       └── lib/                 # branding, SEO, auth client, rpc bridge
+│   ├── desktop/           # Electron shell (loads web remotely)
+│   ├── mobile/            # Expo React Native app
+│   ├── extension/         # Chrome browser extension (WXT + React)
+│   ├── cli/               # CLI tool (device auth login + CRUD)
+│   └── mini-app/          # WeChat mini-app (Taro)
+└── scripts/               # env setup, desktop runner, shared vitest config
 ```
+
+There is no `packages/` directory: the former `@openstarter/*` shared libraries
+were inlined into the apps that consume them — each app is self-contained.
 
 ## Quick Start
 
@@ -118,8 +118,7 @@ pnpm dev
 ```
 
 `apps/web/.env` is the single environment source for the whole monorepo.
-Every entry point reads it directly — Vite for the web app, Node's built-in
-`process.loadEnvFile()` (in `packages/api`) for the server runtime, and each
+Every entry point reads it directly — Vite for build-time `VITE_*`, and each
 app's own build entry for the rest — so no global env wrapper is needed. Every
 app derives its API base URL from `VITE_APP_URL` (falling back to
 `http://localhost:3000`, so local dev needs no value). Better-auth's

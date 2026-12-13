@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI coding agents when working with code in this repository.
 
 ## Project Overview
 
@@ -144,14 +144,18 @@ import { inviteBatchBody, listQuery } from "../../../schema/admin/overview";
 | Task                      | Command                                                                   |
 | ------------------------- | ------------------------------------------------------------------------- |
 | **Install deps**          | `pnpm install`                                                            |
-| **Dev (all/specific)**    | `pnpm dev` / `pnpm --filter web dev`                                      |
-| **Build (all/specific)**  | `pnpm build` / `pnpm --filter web build`                                  |
+| **Env templates init**    | `pnpm env:init` (`scripts/setup-env.mjs`)                                 |
+| **Dev (all)**             | `pnpm dev`                                                                |
+| **Dev (per app)**         | `pnpm dev:web` / `dev:desktop` / `dev:extension` / `dev:mobile` / `dev:mini-app` / `dev:cli` |
+| **Build (all/specific)**  | `pnpm build` / `pnpm build:web` (`build:*` exists for every app)          |
 | **Lint / Format**         | `pnpm lint` / `pnpm format`                                               |
 | **Lint fix / Format fix** | `pnpm lint:fix` / `pnpm format:fix`                                       |
 | **Test (all/specific)**   | `pnpm test` / `pnpm --filter web test`                                    |
 | **Test coverage**         | `pnpm test:coverage`                                                      |
 | **Type check**            | `pnpm check-types`                                                        |
-| **Database**              | `pnpm db:migrate` (local D1) / `pnpm -F web db:migrate:prod`              |
+| **DB generate**           | `pnpm db:generate`                                                        |
+| **DB migrate**            | `pnpm db:migrate` (local D1) / `pnpm -F web db:migrate:prod` (cloud)      |
+| **Deploy (web)**          | `pnpm deploy` (= `pnpm --filter web deploy`)                              |
 
 ## Environment
 
