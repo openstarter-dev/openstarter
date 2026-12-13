@@ -20,7 +20,7 @@ const queries = {
       },
       queryKey: dashboardKeys.stats(),
       refetchOnWindowFocus: true,
-      staleTime: 0,
+      staleTime: 30_000,
     }),
 };
 

@@ -1,16 +1,18 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 
 export const listSearchParams = z.object({
-  page: z.coerce.number().int().min(1).catch(1).default(1),
+  page: z._default(z.catch(z.pipe(z.coerce.number(), z.int().check(z.gte(1))), 1), 1),
 });
 export type ListSearch = z.infer<typeof listSearchParams>;
 
-export const listUsersSearchParams = listSearchParams.extend({
-  q: z
-    .string()
-    .catch("")
-    .transform((value) => value.slice(0, 200))
-    .default(""),
+export const listUsersSearchParams = z.extend(listSearchParams, {
+  q: z._default(
+    z.pipe(
+      z.catch(z.string(), ""),
+      z.transform((value) => value.slice(0, 200)),
+    ),
+    "",
+  ),
 });
 export type ListUsersSearch = z.infer<typeof listUsersSearchParams>;
 

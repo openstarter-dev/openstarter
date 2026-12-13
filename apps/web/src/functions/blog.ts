@@ -1,18 +1,18 @@
 // Blog server functions: keep top-level imports client-safe and load server RPC inside handlers.
 // 博客服务端函数：顶层导入保持纯客户端安全，仅在 handler 内动态加载服务端 RPC。
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { localeMiddleware } from "@/middleware/locale";
 
 const blogListInput = z.object({
-  category: z.string().min(1).max(100).optional(),
-  page: z.coerce.number().int().min(1).optional(),
-  pageSize: z.coerce.number().int().min(1).max(100).optional(),
+  category: z.optional(z.string().check(z.minLength(1), z.maxLength(100))),
+  page: z.optional(z.pipe(z.coerce.number(), z.int().check(z.gte(1)))),
+  pageSize: z.optional(z.pipe(z.coerce.number(), z.int().check(z.gte(1), z.lte(100)))),
 });
 
 const blogSlugInput = z.object({
-  slug: z.string().min(1).max(200),
+  slug: z.string().check(z.minLength(1), z.maxLength(200)),
 });
 
 // Load paginated blog posts on the server with active locale context.

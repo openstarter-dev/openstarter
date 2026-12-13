@@ -1,17 +1,11 @@
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { authClient } from "@/lib/auth-client";
 import { m } from "@/i18n/messages";
 
@@ -39,8 +33,10 @@ export function ProfilePage() {
       onSubmit: z.object({
         name: z
           .string()
-          .min(1, m["common.profile.name_required"]())
-          .max(100, m["common.profile.name_too_long"]()),
+          .check(
+            z.minLength(1, m["common.profile.name_required"]()),
+            z.maxLength(100, m["common.profile.name_too_long"]()),
+          ),
       }),
     },
   });

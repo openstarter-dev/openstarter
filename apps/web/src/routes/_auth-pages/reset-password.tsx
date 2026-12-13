@@ -1,26 +1,20 @@
 import { m } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import z from "zod";
+import * as z from "zod/mini";
 
 import { authClient } from "@/lib/auth-client";
 import { buildPageHead } from "@/lib/page-head";
 
 const resetPasswordSearchSchema = z.object({
-  error: z.string().optional(),
-  token: z.string().optional(),
+  error: z.optional(z.string()),
+  token: z.optional(z.string()),
 });
 
 export const Route = createFileRoute("/_auth-pages/reset-password")({
@@ -36,13 +30,15 @@ export const Route = createFileRoute("/_auth-pages/reset-password")({
 
 const resetSchema = z
   .object({
-    confirmPassword: z.string().min(8),
-    password: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string().check(z.minLength(8)),
+    password: z.string().check(z.minLength(8, "Password must be at least 8 characters")),
   })
-  .refine((d) => d.password === d.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+  .check(
+    z.refine((d) => d.password === d.confirmPassword, {
+      message: "Passwords do not match",
+      path: ["confirmPassword"],
+    }),
+  );
 
 function ResetPasswordPage() {
   const { token, error: linkError } = Route.useSearch();

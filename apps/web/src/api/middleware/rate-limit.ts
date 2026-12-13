@@ -25,7 +25,7 @@ export interface RateLimitOptions {
 
 // Trust cf-connecting-ip in production; only fall back to proxy headers in non-prod or when explicitly opted in.
 // 生产环境优先且仅信任 Cloudflare 注入的 cf-connecting-ip，防止客户端伪造 x-forwarded-for/x-real-ip 绕过限流。
-function resolveIdentity(userId: string | undefined, headers: Headers): string | undefined {
+export function resolveIdentity(userId: string | undefined, headers: Headers): string | undefined {
   if (userId) {
     return `u:${userId}`;
   }
@@ -40,8 +40,7 @@ function resolveIdentity(userId: string | undefined, headers: Headers): string |
     return undefined;
   }
 
-  const fallbackIp =
-    headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0];
+  const fallbackIp = headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0];
   return fallbackIp?.trim() ? `ip:${fallbackIp.trim()}` : undefined;
 }
 

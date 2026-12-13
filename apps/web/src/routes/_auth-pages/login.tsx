@@ -2,7 +2,7 @@ import { m } from "@/i18n/messages";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import SignInForm from "@/components/auth/sign-in-form";
 import SignUpForm from "@/components/auth/sign-up-form";
@@ -19,8 +19,8 @@ function safeRedirect(value: unknown): string {
 }
 
 const loginSearchSchema = z.object({
-  error: z.string().optional(),
-  redirect: z.string().optional(),
+  error: z.optional(z.string()),
+  redirect: z.optional(z.string()),
 });
 
 export const Route = createFileRoute("/_auth-pages/login")({

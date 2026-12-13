@@ -6,7 +6,7 @@ import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import z from "zod";
+import * as z from "zod/mini";
 
 import { authClient } from "@/lib/auth-client";
 import { rememberInviteCode } from "@/lib/invite-code";
@@ -91,8 +91,8 @@ export default function SignUpForm({
     validators: {
       onSubmit: z.object({
         email: z.email("Invalid email address"),
-        name: z.string().min(2, "Name must be at least 2 characters"),
-        password: z.string().min(8, "Password must be at least 8 characters"),
+        name: z.string().check(z.minLength(2, "Name must be at least 2 characters")),
+        password: z.string().check(z.minLength(8, "Password must be at least 8 characters")),
       }),
     },
   });

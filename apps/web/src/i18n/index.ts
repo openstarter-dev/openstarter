@@ -1,7 +1,7 @@
 // @/i18n 包入口 —— 根导出翻译键类型与受支持语言集合。
-// 供 packages/auth/src/types.ts 将认证错误码映射到翻译键（并归一其遗留的 @workspace/i18n 引用），
-// 以及 apps/web / apps/extension / packages/email 等按同一 locale 集合与默认语言保持一致。
-// 位于 auth 依赖层之下，不依赖 packages/api、packages/auth。
+// 供 src/api/modules/auth/types.ts 将认证错误码映射到翻译键，
+// 以及 apps/web / apps/extension / src/api/email 等按同一 locale 集合与默认语言保持一致。
+// 位于 auth 依赖层之下，不依赖 src/api 的其他模块。
 // Requirements: 23.1、23.5、23.6。
 
 // 受支持的界面语言集合（en/zh，R23.1）。消息文件（messages/{locale}.json）与

@@ -11,14 +11,14 @@ import {
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { authClient } from "@/lib/auth-client";
 import { buildPageHead } from "@/lib/page-head";
 
 const verifyEmailSearchSchema = z.object({
-  callbackUrl: z.string().startsWith("/").optional().catch(undefined),
-  email: z.string().optional(),
+  callbackUrl: z.catch(z.optional(z.string().check(z.startsWith("/"))), undefined),
+  email: z.optional(z.string()),
 });
 
 export const Route = createFileRoute("/_auth-pages/verify-email")({

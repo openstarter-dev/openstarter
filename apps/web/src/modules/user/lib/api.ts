@@ -42,7 +42,7 @@ const queries = {
       },
       queryKey: userKeys.credits(),
       refetchOnWindowFocus: true,
-      staleTime: 0,
+      staleTime: 15_000,
     }),
   orders: (page: number) =>
     queryOptions({
@@ -56,7 +56,7 @@ const queries = {
       placeholderData: keepPreviousData,
       queryKey: userKeys.orders(page),
       refetchOnWindowFocus: true,
-      staleTime: 0,
+      staleTime: 30_000,
     }),
   plan: () =>
     queryOptions({
@@ -66,7 +66,7 @@ const queries = {
       },
       queryKey: userKeys.plan(),
       refetchOnWindowFocus: true,
-      staleTime: 0,
+      staleTime: 60_000,
     }),
   subscription: () =>
     queryOptions({
@@ -76,7 +76,7 @@ const queries = {
       },
       queryKey: userKeys.subscription(),
       refetchOnWindowFocus: true,
-      staleTime: 0,
+      staleTime: 30_000,
     }),
 };
 

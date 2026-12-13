@@ -27,7 +27,8 @@ openstarter/
 │   │                      # billing, email; mounted at /api/*), the shared helpers in
 │   │                      # src/shared, i18n in src/i18n (+ project.inlang + messages/
 │   │                      # at the app root, Paraglide compiled to src/i18n/compiled),
-│   │                      # and the shadcn ui kit in src/components/ui
+│   │                      # the shadcn ui kit in src/components/ui, and the client-side
+│   │                      # feature modules in src/modules (see Client Feature Modules)
 │   ├── desktop/           # Electron + React (minimal ui subset in renderer components/ui)
 │   ├── mobile/            # Expo Router (React Native) — src/i18n (i18next), nativewind
 │   │                      # reusables in src/components/ui
@@ -201,7 +202,7 @@ and deploy (official `@cloudflare/vite-plugin`), so bindings come from
 `wrangler.jsonc` directly. There is no connection-string env key; tests run
 against in-memory miniflare D1 (`src/api/db/testing`). D1 rejects SQL
 `BEGIN`/`SAVEPOINT`, so `db.transaction()` is unavailable — use `db.batch()`
-(atomic) or the `d1Transaction` helper from `src/api/db/server`. The db layer is
+for atomic multi-statement writes (it is the only atomicity primitive on D1). The db layer is
 internal to `src/api` (server-only) — only backend code may import it; the
 server-side entries (`src/api/index.ts`, `src/api/internal.ts`,
 `src/api/modules/auth/index.ts`) carry `@tanstack/react-start/server-only`
@@ -256,6 +257,24 @@ unwrapping) — see `apps/mobile/src/lib/api.ts`, `apps/extension/src/lib/api.ts
 `apps/mini-app/src/services/client.ts`, `apps/cli/src/lib/api-client.ts`,
 `apps/desktop/src/main/api-proxy.ts`.
 
+### Client Feature Modules (`apps/web/src/modules/*`)
+
+Client-side counterparts of the server domains — **not** the same thing as
+`src/api/modules/*` (server routers/services). Each domain folder holds:
+
+```
+modules/{domain}/
+├── lib/api.ts             # queryOptions/mutationOptions factories + query key factory,
+│                          # built on the typed client in @/lib/api (unwrapQuery/
+│                          # unwrapMutation/withAbort) and @/api/client types
+└── components/            # domain-specific UI (optional)
+```
+
+Current domains: auth, user, admin, checkout, dashboard, device, referral,
+tickets. Route loaders prefetch these factories (`queryClient.prefetchQuery`)
+and components consume them with `useQuery`/`useMutation`; invalidate through
+`mutation.meta.invalidates` (handled in `src/api/client/query-client.ts`).
+
 ### Better-Auth
 
 - Server setup in `apps/web/src/api/modules/auth/server.ts` (betterAuth() runs
@@ -297,7 +316,7 @@ unwrapping) — see `apps/mobile/src/lib/api.ts`, `apps/extension/src/lib/api.ts
 
 - **Unit tests** — colocated as `.test.ts` next to source
 - **Property tests** — property tests are colocated as `*.property.test.ts` next to the source they cover, written as plain parameterized tests (no extra libraries)
-- **Coverage** — CI runs `turbo run test:coverage` (single pass, no separate test job). Repo-level thresholds live in the root `vitest.config.ts` and are intentionally low today (they gate against gross regressions, not a quality bar); the long-term goal is 80%+ for critical paths (auth, billing, api — all three suites run in the web app's `api` vitest project since the auth-server/billing-web merge). Presentational ui component files inside the apps are included in the aggregate but largely untested — exclude or test before raising thresholds.
+- **Coverage** — CI runs `turbo run test:coverage` (single pass, no separate test job), which executes each app's own `test:coverage` — so the thresholds that actually gate CI are the per-app ones. `apps/web/vitest.config.ts` enforces statements 28 / branches 18 / functions 22 / lines 28 (measured 32.9 / 22.9 / 27.3 / 32.7 over `src/**/*.{ts,tsx}`); raise them as the suites grow. The root `vitest.config.ts` thresholds (10%) stay a coarse floor only: its aggregate spans all six apps, five of which are frozen with near-zero coverage, and a root-level `vitest --coverage` run does not currently apply the per-app jsdom setup. Long-term goal is 80%+ for critical paths (auth, billing, api — all three suites run in the web app's `api` vitest project since the auth-server/billing-web merge).
 - **docs/** is git-ignored (local-only notes; operations plans included). Do not expect it in CI or a fresh clone.
 
 Run specific test:
@@ -321,6 +340,15 @@ Database migrations: drizzle-kit only generates SQL (`db:generate`); applying
 runs through wrangler — `pnpm db:migrate` (`wrangler d1 migrations apply DB
 --local`) locally and `db:migrate:prod` (drizzle-kit d1-http) against the
 cloud database (drizzle-kit config lives in `apps/web`).
+
+Auth rate limiting: `/api/auth/*` is limited by the Cloudflare `ratelimits`
+bindings declared in `wrangler.jsonc` (see `wrangler.example.jsonc`:
+`AUTH_RATE_LIMIT_DEFAULT` / `_SIGNIN` / `_SIGNUP` / `_STRICT`), enforced by
+`src/api/middleware/auth-rate-limit.ts` with the path rules in
+`src/api/modules/auth/rate-limit-rules.ts` — edge-local counters, zero D1
+writes. When the bindings are absent the middleware is a no-op and better-auth's
+own D1-backed limiter takes over with the same rules (`customRules`), so the
+limits hold either way; add the bindings to drop the per-request D1 writes.
 
 ## Troubleshooting
 

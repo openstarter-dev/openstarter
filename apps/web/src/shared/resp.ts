@@ -1,7 +1,7 @@
 // @/shared/resp 统一响应封装。
 // 对齐 ShipAny `lib/resp.ts` 的响应约定 `{ code, message, data? }`：
 //   - 成功 code = 0、message = "ok"；失败 code = -1、message 为错误信息。
-// 与 ShipAny 不同的是：这里返回「纯对象」而非 `Response`，以便 packages/api 的 Hono 路由
+// 与 ShipAny 不同的是：这里返回「纯对象」而非 `Response`，以便 src/api 的 Hono 路由
 // 经 `c.json(...)` 返回并让 Hono RPC（AppType）推导出精确的响应类型。
 
 // 成功码与失败码（对齐 ShipAny 的 0 / -1 约定）。

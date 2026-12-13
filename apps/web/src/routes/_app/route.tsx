@@ -1,12 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app/app-shell";
-import { getServerSessionFn } from "@/functions/session";
+import { resolveSession } from "@/lib/session-cache";
 
 export const Route = createFileRoute("/_app")({
   staleTime: 60 * 1000,
   beforeLoad: async ({ location }) => {
-    const session = await getServerSessionFn();
+    const session = await resolveSession();
     if (!session.data) {
       throw redirect({ search: { redirect: location.href }, to: "/login" });
     }

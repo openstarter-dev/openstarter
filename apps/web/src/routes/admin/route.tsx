@@ -2,8 +2,8 @@ import { m } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
 
-import { getServerSessionFn } from "@/functions/session";
 import { authClient } from "@/lib/auth-client";
+import { resolveSession } from "@/lib/session-cache";
 import { buildPageTitle } from "@/lib/page-head";
 
 type AdminPath =
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/admin")({
     ],
   }),
   beforeLoad: async ({ location }) => {
-    const session = await getServerSessionFn();
+    const session = await resolveSession();
 
     if (!session.data) {
       throw redirect({ search: { redirect: location.href }, to: "/login" });

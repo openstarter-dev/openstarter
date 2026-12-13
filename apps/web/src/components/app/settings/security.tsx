@@ -1,17 +1,11 @@
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { authClient } from "@/lib/auth-client";
 import { m } from "@/i18n/messages";
 
@@ -50,9 +44,13 @@ export function SecurityPage() {
     },
     validators: {
       onSubmit: z.object({
-        confirmPassword: z.string().min(1, m["settings.security.confirm_password_required"]()),
-        currentPassword: z.string().min(1, m["settings.security.current_password_required"]()),
-        newPassword: z.string().min(8, m["settings.security.password_min_length"]()),
+        confirmPassword: z
+          .string()
+          .check(z.minLength(1, m["settings.security.confirm_password_required"]())),
+        currentPassword: z
+          .string()
+          .check(z.minLength(1, m["settings.security.current_password_required"]())),
+        newPassword: z.string().check(z.minLength(8, m["settings.security.password_min_length"]())),
       }),
     },
   });

@@ -1,7 +1,7 @@
 import { m } from "@/i18n/messages";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { buildPageTitle } from "@/lib/page-head";
 import { approveDevice, claimDevice, denyDevice, DeviceFlowError } from "@/modules/device/lib/api";
@@ -47,7 +47,7 @@ function flowErrorMessage(
   return fallbacks.requestFailed;
 }
 
-const deviceSearchSchema = z.object({ user_code: z.string().optional() });
+const deviceSearchSchema = z.object({ user_code: z.optional(z.string()) });
 
 export const Route = createFileRoute("/_app/device")({
   component: DeviceAuthPage,

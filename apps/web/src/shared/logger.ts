@@ -1,6 +1,6 @@
 // @/shared/logger 子路径入口。
 // 提供跨运行时（Node / Cloudflare Workers）可用的最小日志封装，满足 Auth_Service 现有引用：
-//   - packages/auth/src/server.ts 通过 `logger: { log: (level, ...args) => logger[level](...args) }`
+//   - src/api/modules/auth/server.ts 通过 `logger: { log: (level, ...args) => logger[level](...args) }`
 //     将 better-auth 的日志级别转发到这里，故 logger 需覆盖 better-auth 的全部日志级别方法。
 
 /**

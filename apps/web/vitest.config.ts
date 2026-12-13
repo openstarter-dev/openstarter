@@ -3,6 +3,25 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    coverage: {
+      exclude: [
+        "**/*.d.ts",
+        "**/*.test.{ts,tsx}",
+        "**/routeTree.gen.ts",
+        "**/test/**",
+        "src/i18n/compiled/**",
+      ],
+      include: ["src/**/*.{ts,tsx}"],
+      provider: "v8",
+      reporter: ["text", "json-summary"],
+      reportsDirectory: "./coverage",
+      thresholds: {
+        branches: 18,
+        functions: 22,
+        lines: 28,
+        statements: 28,
+      },
+    },
     projects: [
       {
         plugins: [viteReact()],

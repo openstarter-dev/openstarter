@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { z } from "zod";
+import * as z from "zod/mini";
 
 import { Faq } from "@/components/marketing/faq";
 import { Features } from "@/components/marketing/features";
@@ -10,7 +10,7 @@ import { captureReferralAttribution } from "@/lib/referral-attribution";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/branding";
 import { buildPageHead } from "@/lib/page-head";
 
-const marketingSearchSchema = z.object({ ref: z.string().optional() });
+const marketingSearchSchema = z.object({ ref: z.optional(z.string()) });
 
 export const Route = createFileRoute("/_marketing/")({
   validateSearch: marketingSearchSchema,

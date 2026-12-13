@@ -25,10 +25,3 @@ export function db(): Database {
   cachedBinding = binding;
   return cachedInstance;
 }
-
-export function d1Transaction<T>(
-  database: Database,
-  callback: (tx: Database) => Promise<T>,
-): Promise<T> {
-  return callback(database);
-}

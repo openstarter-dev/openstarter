@@ -1,7 +1,5 @@
 // @/shared/constants 子路径入口。
-// 提供跨能力域共享的运行时常量，并满足 Auth_Service 现有引用：
-//   - packages/auth/src/env.ts    引用 NodeEnv
-//   - packages/auth/src/server.ts 引用 NodeEnv
+// 提供跨能力域共享的运行时常量，供 auth 的 env 与 server 引用 NodeEnv。
 
 /**
  * 本地开发的应用对外地址兜底，与 `apps/web/vite.config.ts` 的 `server.port` 保持一致。

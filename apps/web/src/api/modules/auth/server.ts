@@ -26,6 +26,11 @@ import { MAGIC_LINK_EXPIRES_IN, OTP_EXPIRES_IN } from "./auth.config";
 import { authSchema, organizationTeams } from "./auth-database-schema";
 import { createAuthEmailCallbacks, createChangeEmailOptions } from "./email-callbacks";
 import { env } from "./env";
+import {
+  AUTH_RATE_LIMIT_DEFAULT,
+  authRateLimitBindingAvailable,
+  toBetterAuthCustomRules,
+} from "./rate-limit-rules";
 import { hooks } from "./hooks";
 import { redeemInviteCode, validateInviteCode } from "./invite-codes";
 import { readBooleanEnv, readEnv, readPositiveNumberEnv } from "../../lib/env";
@@ -316,11 +321,12 @@ export const auth = betterAuth({
     tanstackStartCookies(),
   ],
   rateLimit: {
-    enabled: env.NODE_ENV !== NodeEnv.TEST,
-    max: 100,
+    enabled: env.NODE_ENV !== NodeEnv.TEST && !authRateLimitBindingAvailable(),
+    max: AUTH_RATE_LIMIT_DEFAULT.max,
 
+    customRules: toBetterAuthCustomRules(),
     storage: "database",
-    window: 60,
+    window: AUTH_RATE_LIMIT_DEFAULT.window,
   },
   session: {
     cookieCache: {
