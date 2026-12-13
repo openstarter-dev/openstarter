@@ -145,7 +145,3 @@ export async function getStorage(): Promise<StorageManager | null> {
   hasCache = true;
   return result;
 }
-
-export async function isStorageConfigured(): Promise<boolean> {
-  return (await getStorage()) !== null;
-}

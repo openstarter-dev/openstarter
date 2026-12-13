@@ -1,17 +1,5 @@
 type ApiResponseBody = { data?: unknown; message?: string };
 
-export type ApiErrorCode = string | number;
-
-export function getApiErrorCode(error: unknown): ApiErrorCode | undefined {
-  if (typeof error === "object" && error !== null && "code" in error) {
-    const code = (error as { code: unknown }).code;
-    if (typeof code === "string" || typeof code === "number") {
-      return code;
-    }
-  }
-  return undefined;
-}
-
 async function readBody(res: { json: () => Promise<unknown> }): Promise<ApiResponseBody | null> {
   return (await res.json().catch(() => null)) as ApiResponseBody | null;
 }

@@ -22,14 +22,6 @@ export interface PaymentCustomField {
   metadata?: Record<string, string>;
 }
 
-export interface PaymentProduct {
-  id: string;
-  name?: string;
-  description?: string;
-  price: PaymentPrice;
-  metadata?: Record<string, string>;
-}
-
 export const PaymentType = {
   ONE_TIME: "one-time",
   SUBSCRIPTION: "subscription",

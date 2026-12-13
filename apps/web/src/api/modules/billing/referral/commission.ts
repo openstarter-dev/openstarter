@@ -29,8 +29,6 @@ export const referralConfigSchema = z.object({
 
 export type ReferralConfig = z.infer<typeof referralConfigSchema>;
 
-export const settleCommissionSchema = z.object({ note: z.string().max(200).optional() });
-
 export function resolveRate(customRate: number | null | undefined, defaultRate: number): number {
   if (customRate === null || customRate === undefined) {
     return defaultRate;
