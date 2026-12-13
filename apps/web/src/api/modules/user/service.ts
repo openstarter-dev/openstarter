@@ -1,4 +1,4 @@
-import { CreditStatus, CreditTransactionType } from "../billing/credits";
+import { CreditStatus } from "../billing/credits";
 import { apikey, credit, order, user as userTable } from "../../db/schema";
 import { db } from "../../db/server";
 import { and, count, desc, eq, gt, gte, isNull, or, sql } from "drizzle-orm";
@@ -93,7 +93,7 @@ export async function listUserOrders(params: ListUserOrdersParams): Promise<List
   const database = db();
   const where = and(eq(order.userId, userId), isNull(order.deletedAt));
 
-  const [items, totalRows] = await Promise.all([
+  const [items, totalRows] = await database.batch([
     database
       .select()
       .from(order)
@@ -108,27 +108,10 @@ export async function listUserOrders(params: ListUserOrdersParams): Promise<List
 }
 
 const DASHBOARD_WINDOW_DAYS = 30;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 function toDateKey(date: Date): string {
   return date.toISOString().slice(0, 10);
-}
-
-function aggregateTrendByDay(
-  rows: readonly { createdAt: Date; credits: number; transactionType: string }[],
-): Map<string, { consumed: number; granted: number }> {
-  const byDay = new Map<string, { consumed: number; granted: number }>();
-  for (const row of rows) {
-    const key = toDateKey(row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt));
-    const entry = byDay.get(key) ?? { consumed: 0, granted: 0 };
-    const amount = Math.abs(row.credits);
-    if (row.transactionType === CreditTransactionType.GRANT) {
-      entry.granted += amount;
-    } else if (row.transactionType === CreditTransactionType.CONSUME) {
-      entry.consumed += amount;
-    }
-    byDay.set(key, entry);
-  }
-  return byDay;
 }
 
 const toNumber = (value: unknown): number => {
@@ -138,24 +121,28 @@ const toNumber = (value: unknown): number => {
 
 export async function getDashboardStats(userId: string): Promise<DashboardStats> {
   const database = db();
-
-  const windowStart = new Date(Date.now() - DASHBOARD_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const nowMs = Date.now();
+  const windowStart = new Date(nowMs - DASHBOARD_WINDOW_DAYS * MS_PER_DAY);
 
   const creditWindow = and(
     eq(credit.userId, userId),
     gte(credit.createdAt, windowStart),
     eq(credit.status, CreditStatus.ACTIVE),
   );
+  const dayBucket = sql<string>`date(${credit.createdAt} / 1000, 'unixepoch')`;
 
-  const [trendRows, orderGroups, apikeyRows] = await Promise.all([
+  // Aggregate daily credit totals in SQLite and execute all 3 queries in one D1 batch.
+  // 在 SQLite 中按日聚合 30 天积分流水，并通过单次 D1 batch() 并行返回全部仪表盘数据。
+  const [trendRows, orderGroups, apikeyRows] = await database.batch([
     database
       .select({
-        createdAt: credit.createdAt,
-        credits: credit.credits,
-        transactionType: credit.transactionType,
+        day: dayBucket,
+        granted: sql<number>`coalesce(sum(case when ${credit.transactionType} = 'grant' then abs(${credit.credits}) else 0 end), 0)`,
+        consumed: sql<number>`coalesce(sum(case when ${credit.transactionType} = 'consume' then abs(${credit.credits}) else 0 end), 0)`,
       })
       .from(credit)
-      .where(creditWindow),
+      .where(creditWindow)
+      .groupBy(dayBucket),
     database
       .select({
         currency: order.currency,
@@ -176,23 +163,24 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
         and(
           eq(apikey.referenceId, userId),
           eq(apikey.enabled, true),
-          or(isNull(apikey.expiresAt), gt(apikey.expiresAt, new Date())),
+          or(isNull(apikey.expiresAt), gt(apikey.expiresAt, new Date(nowMs))),
         ),
       ),
   ]);
 
-  const byDay = aggregateTrendByDay(trendRows);
+  const byDay = new Map<string, { consumed: number; granted: number }>();
   let creditsGranted30d = 0;
   let creditsConsumed30d = 0;
-  for (const entry of byDay.values()) {
-    creditsGranted30d += entry.granted;
-    creditsConsumed30d += entry.consumed;
+  for (const row of trendRows) {
+    const granted = toNumber(row.granted);
+    const consumed = toNumber(row.consumed);
+    byDay.set(row.day, { consumed, granted });
+    creditsGranted30d += granted;
+    creditsConsumed30d += consumed;
   }
 
   const trend: DashboardTrendPoint[] = Array.from({ length: DASHBOARD_WINDOW_DAYS }, (_, index) => {
-    const date = toDateKey(
-      new Date(Date.now() - (DASHBOARD_WINDOW_DAYS - 1 - index) * 24 * 60 * 60 * 1000),
-    );
+    const date = toDateKey(new Date(nowMs - (DASHBOARD_WINDOW_DAYS - 1 - index) * MS_PER_DAY));
     const row = byDay.get(date);
     return {
       consumed: row ? row.consumed : 0,

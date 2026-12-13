@@ -1,7 +1,6 @@
-import { CreditStatus, CreditTransactionType } from "../../billing/credits";
 import { credit, order, subscription, user } from "../../../db/schema";
 import { db } from "../../../db/server";
-import { and, count, eq, sum } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 
 export interface AdminMetrics {
   creditsConsumed: number;
@@ -10,35 +9,33 @@ export interface AdminMetrics {
   userCount: number;
 }
 
-function toCount(value: number | undefined): number {
-  return value ?? 0;
+function toCount(value: unknown): number {
+  const num = Number(value ?? 0);
+  return Number.isFinite(num) ? num : 0;
 }
 
-function toConsumedTotal(total: string | null | undefined): number {
-  return total ? Math.abs(Number.parseInt(total, 10)) : 0;
+function toConsumedTotal(total: unknown): number {
+  const num = Number(total ?? 0);
+  return Number.isFinite(num) ? Math.abs(num) : 0;
 }
 
 export async function getAdminMetrics(): Promise<AdminMetrics> {
   const database = db();
-  const [userRows, orderRows, subscriptionRows, consumedRows] = await Promise.all([
-    database.select({ value: count() }).from(user),
-    database.select({ value: count() }).from(order),
-    database.select({ value: count() }).from(subscription),
-    database
-      .select({ total: sum(credit.credits) })
-      .from(credit)
-      .where(
-        and(
-          eq(credit.transactionType, CreditTransactionType.CONSUME),
-          eq(credit.status, CreditStatus.ACTIVE),
-        ),
-      ),
-  ]);
+  // Collapse 4 independent table queries into 1 scalar-subquery round-trip on D1.
+  // 将 4 次独立表统计合并为单条标量子查询，把 D1 往返从 4 RTT 降为 1 RTT。
+  const [row] = await database
+    .select({
+      userCount: sql<number>`(select count(*) from ${user})`,
+      orderCount: sql<number>`(select count(*) from ${order})`,
+      subscriptionCount: sql<number>`(select count(*) from ${subscription})`,
+      creditsConsumed: sql<number>`(select coalesce(sum(${credit.credits}), 0) from ${credit} where ${credit.transactionType} = 'consume' and ${credit.status} = 'active')`,
+    })
+    .from(sql`(select 1)`);
 
   return {
-    creditsConsumed: toConsumedTotal(consumedRows[0]?.total),
-    orderCount: toCount(orderRows[0]?.value),
-    subscriptionCount: toCount(subscriptionRows[0]?.value),
-    userCount: toCount(userRows[0]?.value),
+    creditsConsumed: toConsumedTotal(row?.creditsConsumed),
+    orderCount: toCount(row?.orderCount),
+    subscriptionCount: toCount(row?.subscriptionCount),
+    userCount: toCount(row?.userCount),
   };
 }

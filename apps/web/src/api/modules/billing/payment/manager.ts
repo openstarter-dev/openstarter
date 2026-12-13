@@ -6,27 +6,29 @@ import type { PaymentProvider } from "./types";
 import { createWechatPayProvider } from "./wechat";
 
 export class PaymentManager {
-  private readonly providers: PaymentProvider[] = [];
+  // Store providers in a Map for O(1) lookup by name while preserving insertion order.
+  // 使用 Map 按名称 O(1) 索引支付渠道，同时保留注册顺序以维持默认渠道回退逻辑。
+  private readonly providers = new Map<string, PaymentProvider>();
   private defaultProvider?: PaymentProvider;
 
   addProvider(provider: PaymentProvider, isDefault = false): void {
-    this.providers.push(provider);
+    this.providers.set(provider.name, provider);
     if (isDefault) {
       this.defaultProvider = provider;
     }
   }
 
   getProvider(name: string): PaymentProvider | undefined {
-    return this.providers.find((p) => p.name === name);
+    return this.providers.get(name);
   }
 
   getProviderNames(): string[] {
-    return this.providers.map((p) => p.name);
+    return Array.from(this.providers.keys());
   }
 
   getDefaultProvider(): PaymentProvider | undefined {
-    if (!this.defaultProvider && this.providers.length > 0) {
-      this.defaultProvider = this.providers[0];
+    if (!this.defaultProvider && this.providers.size > 0) {
+      this.defaultProvider = this.providers.values().next().value;
     }
     return this.defaultProvider;
   }
@@ -138,7 +140,11 @@ const PAYMENT_ENV_KEYS = [
 ] as const;
 
 function computeEnvHash(): string {
-  return JSON.stringify(PAYMENT_ENV_KEYS.map((key) => readEnv(key)));
+  let fingerprint = "";
+  for (const key of PAYMENT_ENV_KEYS) {
+    fingerprint += `${readEnv(key)}\0`;
+  }
+  return fingerprint;
 }
 
 export async function getPaymentManager(): Promise<PaymentManager> {

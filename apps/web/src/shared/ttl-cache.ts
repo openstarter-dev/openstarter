@@ -18,8 +18,12 @@ interface Entry<V> {
  */
 export function createTtlCache<V>(options: { ttlMs: number; maxEntries?: number }): TtlCache<V> {
   const { ttlMs } = options;
-  const maxEntries = options.maxEntries ?? 128;
+  const maxEntries = Math.max(0, options.maxEntries ?? 128);
   const entries = new Map<string, Entry<V>>();
+  // Deduplicate concurrent cache misses (single-flight) and track invalidations to prevent stale writes.
+  // 并发缓存未命中单飞合并（防缓存击穿），并用失效版本号防止 delete/clear 后回写脏数据。
+  const inFlight = new Map<string, Promise<V>>();
+  let generation = 0;
 
   function get(key: string): V | undefined {
     const entry = entries.get(key);
@@ -34,6 +38,9 @@ export function createTtlCache<V>(options: { ttlMs: number; maxEntries?: number 
   }
 
   function set(key: string, value: V): void {
+    if (maxEntries === 0) {
+      return;
+    }
     if (entries.has(key)) {
       entries.delete(key);
     }
@@ -49,6 +56,8 @@ export function createTtlCache<V>(options: { ttlMs: number; maxEntries?: number 
 
   function deleteKey(key: string): void {
     entries.delete(key);
+    inFlight.delete(key);
+    generation += 1;
   }
 
   async function wrap(key: string, loader: () => Promise<V>): Promise<V> {
@@ -56,9 +65,27 @@ export function createTtlCache<V>(options: { ttlMs: number; maxEntries?: number 
     if (cached !== undefined) {
       return cached;
     }
-    const value = await loader();
-    set(key, value);
-    return value;
+    const existing = inFlight.get(key);
+    if (existing) {
+      return existing;
+    }
+
+    const startGeneration = generation;
+    const pending = loader().then((value) => {
+      if (generation === startGeneration && inFlight.get(key) === pending) {
+        set(key, value);
+      }
+      return value;
+    });
+    inFlight.set(key, pending);
+
+    try {
+      return await pending;
+    } finally {
+      if (inFlight.get(key) === pending) {
+        inFlight.delete(key);
+      }
+    }
   }
 
   return {
@@ -71,6 +98,8 @@ export function createTtlCache<V>(options: { ttlMs: number; maxEntries?: number 
     },
     clear: () => {
       entries.clear();
+      inFlight.clear();
+      generation += 1;
     },
   };
 }

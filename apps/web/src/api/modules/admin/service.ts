@@ -25,7 +25,7 @@ export async function listUsers(params: AdminListParams): Promise<AdminListResul
   const database = db();
   const where = search ? containsLike(user.email, search) : undefined;
 
-  const [items, totalRows] = await Promise.all([
+  const [items, totalRows] = await database.batch([
     database
       .select()
       .from(user)
@@ -47,7 +47,7 @@ export async function listOrders(params: AdminListParams): Promise<AdminListResu
   }
   const where = and(...conditions);
 
-  const [items, totalRows] = await Promise.all([
+  const [items, totalRows] = await database.batch([
     database
       .select()
       .from(order)
@@ -71,7 +71,7 @@ export async function listSubscriptions(
   }
   const where = and(...conditions);
 
-  const [items, totalRows] = await Promise.all([
+  const [items, totalRows] = await database.batch([
     database
       .select()
       .from(subscription)
@@ -93,7 +93,7 @@ export async function listCredits(params: AdminListParams): Promise<AdminListRes
   }
   const where = and(...conditions);
 
-  const [items, totalRows] = await Promise.all([
+  const [items, totalRows] = await database.batch([
     database
       .select()
       .from(credit)
