@@ -1,14 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
-import * as z from "zod/mini";
-
+import { CtaSection } from "@/components/marketing/cta-section";
 import { Faq } from "@/components/marketing/faq";
 import { Features } from "@/components/marketing/features";
 import { Hero } from "@/components/marketing/hero";
 import { PricingSection } from "@/components/marketing/pricing-section";
-import { captureReferralAttribution } from "@/lib/referral-attribution";
+import { StackShowcase } from "@/components/marketing/stack-showcase";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/branding";
 import { buildPageHead } from "@/lib/page-head";
+import { captureReferralAttribution } from "@/lib/referral-attribution";
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
+import * as z from "zod/mini";
 
 const marketingSearchSchema = z.object({ ref: z.optional(z.string()) });
 
@@ -34,9 +35,11 @@ function LandingPage() {
   return (
     <>
       <Hero />
+      <StackShowcase />
       <Features />
       <PricingSection />
       <Faq />
+      <CtaSection />
     </>
   );
 }

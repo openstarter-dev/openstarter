@@ -1,96 +1,95 @@
+import { BRAND_NAME, COPYRIGHT_YEAR_START, SOCIAL_LINKS } from "@/lib/branding";
+import { Github, Layers, MessageCircle, Twitter } from "@/lib/icons";
+import { getFooterCopy, resolveMarketingLocale } from "@/lib/marketing/content";
 import { Link } from "@tanstack/react-router";
-import { Github, MessageCircle, Twitter } from "@/lib/icons";
-
-import { BRAND_NAME, BRAND_TAGLINE, COPYRIGHT_YEAR_START, SOCIAL_LINKS } from "@/lib/branding";
-
-const PRODUCT_LINKS = [
-  { label: "Features", to: "/", hash: "features" },
-  { label: "Pricing", to: "/pricing", hash: undefined },
-  { label: "FAQ", to: "/", hash: "faq" },
-] as const;
-
-const LEGAL_LINKS = [
-  { label: "Privacy", to: "/privacy" },
-  { label: "Terms", to: "/terms" },
-] as const;
 
 function copyrightLabel(): string {
   const now = new Date().getFullYear();
   return now > COPYRIGHT_YEAR_START ? `${COPYRIGHT_YEAR_START}-${now}` : `${now}`;
 }
 
+// Marketing footer shared across landing, pricing, blog, and legal pages.
+// 营销与博客/法律页面共享的四栏页脚组件。
 export function MarketingFooter() {
+  const locale = resolveMarketingLocale();
+  const copy = getFooterCopy(locale);
+
   return (
-    <footer className="border-t">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-col gap-2">
-          <span className="font-semibold">{BRAND_NAME}</span>
-          <p className="text-muted-foreground text-sm">{BRAND_TAGLINE}</p>
+    <footer className="border-t border-border/60 bg-muted/20">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        <div className="flex flex-col gap-3">
+          <Link className="flex w-fit items-center gap-2 font-semibold tracking-tight" to="/">
+            <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <Layers aria-hidden="true" className="size-3.5" />
+            </span>
+            <span>{BRAND_NAME}</span>
+          </Link>
+          <p className="max-w-xs text-muted-foreground text-sm leading-relaxed">{copy.tagline}</p>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="font-medium text-sm">Product</span>
-          {PRODUCT_LINKS.map((link) => (
+        <div className="flex flex-col gap-2.5">
+          <span className="font-semibold text-sm">{copy.productTitle}</span>
+          {copy.productLinks.map((link) => (
             <Link
-              key={link.label}
-              to={link.to}
+              className="w-fit text-muted-foreground text-sm transition-colors hover:text-foreground"
               hash={link.hash}
-              className="text-muted-foreground text-sm hover:text-foreground"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className="font-medium text-sm">Legal</span>
-          {LEGAL_LINKS.map((link) => (
-            <Link
               key={link.label}
               to={link.to}
-              className="text-muted-foreground text-sm hover:text-foreground"
             >
               {link.label}
             </Link>
           ))}
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="font-medium text-sm">Connect</span>
-          <div className="flex gap-3">
+        <div className="flex flex-col gap-2.5">
+          <span className="font-semibold text-sm">{copy.resourcesTitle}</span>
+          {copy.resourceLinks.map((link) => (
+            <Link
+              className="w-fit text-muted-foreground text-sm transition-colors hover:text-foreground"
+              key={link.label}
+              to={link.to}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <span className="font-semibold text-sm">{copy.connectTitle}</span>
+          <div className="flex items-center gap-2">
             <a
-              href={SOCIAL_LINKS.github}
               aria-label="GitHub"
+              className="flex size-9 items-center justify-center rounded-md border border-border/60 bg-background text-muted-foreground transition-colors hover:border-border hover:text-foreground"
+              href={SOCIAL_LINKS.github}
+              rel="noopener noreferrer"
               target="_blank"
-              rel="noopener"
-              className="text-muted-foreground hover:text-foreground"
             >
-              <Github aria-hidden="true" className="size-5" />
+              <Github aria-hidden="true" className="size-4" />
             </a>
             <a
-              href={SOCIAL_LINKS.x}
               aria-label="X"
+              className="flex size-9 items-center justify-center rounded-md border border-border/60 bg-background text-muted-foreground transition-colors hover:border-border hover:text-foreground"
+              href={SOCIAL_LINKS.x}
+              rel="noopener noreferrer"
               target="_blank"
-              rel="noopener"
-              className="text-muted-foreground hover:text-foreground"
             >
-              <Twitter aria-hidden="true" className="size-5" />
+              <Twitter aria-hidden="true" className="size-4" />
             </a>
             <a
-              href={SOCIAL_LINKS.discord}
               aria-label="Discord"
+              className="flex size-9 items-center justify-center rounded-md border border-border/60 bg-background text-muted-foreground transition-colors hover:border-border hover:text-foreground"
+              href={SOCIAL_LINKS.discord}
+              rel="noopener noreferrer"
               target="_blank"
-              rel="noopener"
-              className="text-muted-foreground hover:text-foreground"
             >
-              <MessageCircle aria-hidden="true" className="size-5" />
+              <MessageCircle aria-hidden="true" className="size-4" />
             </a>
           </div>
         </div>
       </div>
 
-      <div className="border-t py-6 text-center text-muted-foreground text-xs">
-        (c) {copyrightLabel()} {BRAND_NAME}
+      <div className="border-t border-border/60 px-4 py-6 text-center text-muted-foreground text-xs">
+        © {copyrightLabel()} {BRAND_NAME}. {copy.rights}
       </div>
     </footer>
   );

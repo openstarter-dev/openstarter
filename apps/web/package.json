@@ -9,8 +9,8 @@
     "deploy": "pnpm build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "generate:routes": "tsr generate",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate:prod": "drizzle-kit migrate --config=drizzle.config.prod.ts",
+    "db:generate": "drizzle-kit generate --config=drizzle.config.local.ts",
+    "db:migrate:prod": "drizzle-kit migrate",
     "test": "vitest --run",
     "test:coverage": "vitest --run --coverage",
     "check-types": "tsr generate && tsc --noEmit"

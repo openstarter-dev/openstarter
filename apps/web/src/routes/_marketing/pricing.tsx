@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-
 import { PricingSection } from "@/components/marketing/pricing-section";
+import { Badge } from "@/components/ui/badge";
+import { resolveMarketingLocale } from "@/lib/marketing/content";
+import { getLocalizedPricingCopy } from "@/lib/marketing/pricing";
 import { buildPageHead } from "@/lib/page-head";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_marketing/pricing")({
   head: () =>
@@ -14,11 +16,19 @@ export const Route = createFileRoute("/_marketing/pricing")({
 });
 
 function PricingPage() {
+  const locale = resolveMarketingLocale();
+  const copy = getLocalizedPricingCopy(locale);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-12 text-center">
-      <h1 className="font-bold text-4xl tracking-tight">Pricing</h1>
-      <p className="mt-3 text-muted-foreground">Choose the plan that fits where you are today.</p>
-      <PricingSection />
+    <div className="mx-auto max-w-6xl px-4 pt-16 text-center sm:px-6">
+      <Badge className="mb-3 font-mono text-xs" variant="secondary">
+        {copy.eyebrow}
+      </Badge>
+      <h1 className="text-balance font-bold text-4xl tracking-tight sm:text-5xl">{copy.title}</h1>
+      <p className="mx-auto mt-3 max-w-2xl text-pretty text-muted-foreground sm:text-base">
+        {copy.subtitle}
+      </p>
+      <PricingSection showHeading={false} />
     </div>
   );
 }
