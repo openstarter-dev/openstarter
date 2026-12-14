@@ -1,10 +1,11 @@
 import { m } from "@/i18n/messages";
-import {
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuRadioGroup, DropdownMenuRadioItem } from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/lib/theme";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 const THEME_OPTIONS = [
   { value: "system", label: () => m["common.nav.theme_system"]() },
@@ -14,11 +15,7 @@ const THEME_OPTIONS = [
 
 export function ThemeMenuItems() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(emptySubscribe, getClientSnapshot, getServerSnapshot);
 
   return (
     <DropdownMenuRadioGroup

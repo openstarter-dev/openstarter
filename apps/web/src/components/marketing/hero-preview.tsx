@@ -99,8 +99,7 @@ const PREVIEW_RENDERERS: Record<HeroPreviewTabId, (copy: HeroCopy) => ReactNode>
 export function HeroPreview({ copy }: { copy: HeroCopy }) {
   const [activeTab, setActiveTab] = useState<HeroPreviewTabId>("rpc");
   const [copied, setCopied] = useState(false);
-  const currentTab =
-    copy.previewTabs.find((tab) => tab.id === activeTab) ?? copy.previewTabs[0];
+  const currentTab = copy.previewTabs.find((tab) => tab.id === activeTab) ?? copy.previewTabs[0];
 
   const handleCopyCommand = async () => {
     try {

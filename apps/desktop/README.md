@@ -77,7 +77,7 @@ GH_TOKEN=<your-token> pnpm release:desktop
 
 邮箱密码登录在窗口内完全可用，这是模板的默认登录方式。真正支持 OAuth 需要让登录流程
 走系统浏览器 + 自定义协议（如 `openstarter://auth/callback`）唤回 app，这需要
-`apps/web` / `packages/api` 侧配合签发一次性可交换 token，属于独立的后续工作。
+`apps/web/src/api` 侧配合签发一次性可交换 token，属于独立的后续工作。
 
 **macOS 上未签名的 app 无法自动更新。** Apple 的 Squirrel.Mac 更新框架强制校验代码
 签名，这一点无法通过配置绕过。在你接入 Apple Developer 证书（`electron-builder.yml`

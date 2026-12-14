@@ -13,7 +13,7 @@ import { config } from "../lib/config.js";
 import { handleError } from "../lib/errors.js";
 import { formatOutput } from "../lib/output.js";
 
-/** whoami 返回字段（与 packages/api 的 /api/profile 响应 data 对齐）。 */
+/** whoami 返回字段（与 apps/web/src/api 的 /api/profile 响应 data 对齐）。 */
 interface WhoamiProfile {
   readonly createdAt?: string;
   readonly email: string;

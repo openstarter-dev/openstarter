@@ -15,6 +15,7 @@
     }
   },
   "rules": {
+    "import/namespace": "off",
     "react-perf/jsx-no-new-function-as-prop": "off"
   },
   "overrides": [

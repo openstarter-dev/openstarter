@@ -10,10 +10,7 @@ export function Faq() {
   const copy = getLocalizedFaqCopy(locale);
 
   return (
-    <section
-      className="border-t border-border/50 bg-muted/20 scroll-mt-20"
-      id="faq"
-    >
+    <section className="border-t border-border/50 bg-muted/20 scroll-mt-20" id="faq">
       <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6 sm:py-24">
         <div className="mb-12 text-center">
           <Badge className="mb-3 font-mono text-xs" variant="secondary">

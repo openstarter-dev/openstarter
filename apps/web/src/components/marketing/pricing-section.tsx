@@ -182,7 +182,7 @@ export function PricingSection({ showHeading = true }: { showHeading?: boolean }
         return;
       }
       if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
+        window.location.assign(data.checkoutUrl);
         return;
       }
       toast.error(copy.checkoutErrorGeneric);

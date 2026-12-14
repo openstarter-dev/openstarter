@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export function Main({ className }: { className?: ReactNode }) {
+export function Main({ className: _className }: { className?: ReactNode }) {
   return (
     <div className="flex min-h-[50vh] w-full items-center justify-center">
       <div className="text-center">

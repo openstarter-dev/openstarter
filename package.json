@@ -32,9 +32,11 @@
     "package:desktop": "turbo -F desktop package",
     "release:desktop": "turbo -F desktop release",
     "env:init": "node scripts/setup-env.mjs",
+    "doctor": "node scripts/doctor.mjs",
     "db:generate": "turbo -F web db:generate",
     "db:migrate:local": "pnpm --filter web exec wrangler d1 migrations apply DB --local --persist-to .wrangler/state",
     "db:migrate": "pnpm db:migrate:local",
+    "db:seed": "pnpm --filter web run db:seed",
     "deploy": "turbo -F web deploy"
   },
   "devDependencies": {

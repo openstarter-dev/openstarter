@@ -1,6 +1,6 @@
 /**
  * Profile 命令：profile / profile:update。
- * 消费 packages/api 的 /api/profile（GET 读取、PATCH 更新显示名），信封由 api-client 解包。
+ * 消费 apps/web/src/api 的 /api/profile（GET 读取、PATCH 更新显示名），信封由 api-client 解包。
  */
 
 import type { Command } from "commander";

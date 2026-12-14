@@ -1,6 +1,6 @@
 /**
  * Data 命令：list / get / create。
- * 消费 packages/api 的 /api/notes（列表、单条、创建），信封由 api-client 解包。
+ * 消费 apps/web/src/api 的 /api/notes（列表、单条、创建），信封由 api-client 解包。
  */
 
 import type { Command } from "commander";

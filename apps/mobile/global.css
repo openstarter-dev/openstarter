@@ -2,9 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 语义色 CSS 变量：值镜像自 packages/ui/ui-web/src/styles/globals.css 的
+/* 语义色 CSS 变量：值镜像自 apps/web/src/index.css 的
    :root / .dark（那边是 oklch()，React Native 不支持该颜色空间，此处存等价 hex/rgba）。
-   唯一权威来源仍是 ui-web 的 globals.css —— 改那边时必须同步改这里（见 spec §9）。
+   唯一权威来源仍是 web 的 index.css —— 改那边时必须同步改这里。
    .dark 由 NativeWind darkMode:"class" 策略经 setColorScheme 切换。 */
 @layer base {
   :root {

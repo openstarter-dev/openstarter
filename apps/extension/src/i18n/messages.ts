@@ -1,11 +1,10 @@
 // src/i18n —— 浏览器插件端专用的精简消息目录与运行时工具。
-// 与 packages/i18n/web（Web 端，inlang/Paraglide）相互独立：插件端采用 @wxt-dev/i18n
+// 与 apps/web/src/i18n（Web 端，inlang/Paraglide）相互独立：插件端采用 @wxt-dev/i18n
 // （browser.i18n 封装），locales/{locale}.json 由 wxt.config.ts 的 i18n.localesDir 直接
 // 指向本目录，构建时编译为扩展的 _locales/<locale>/messages.json；本目录另提供同一份
 // 目录的 TS 消费形态（扁平键 + {name} 替换），供 vitest stub 与非扩展环境复用。
 // 语言跟随浏览器 UI 语言（browser.i18n 不支持运行时切换），不读 web 端 locale cookie。
-// 位于 auth 依赖层之下，不依赖 packages/api、packages/auth，也不依赖 packages/i18n/web
-// （turbo boundary：platform:extension 不引用 platform:web）。
+// 位于 auth 依赖层之下，不依赖 apps/web 内部模块（turbo boundary：platform:extension 不引用 platform:web）。
 
 import enJson from "../../locales/en.json";
 import zhCnJson from "../../locales/zh_CN.json";

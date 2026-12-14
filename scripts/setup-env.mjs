@@ -1,17 +1,19 @@
 // scripts/setup-env.mjs —— 一键初始化环境变量文件（新用户快速启动第一步）。
 //
 // 用法：
-//   pnpm setup             # 扫描 apps/* 下的 .env.example，缺失则复制为 .env
-//   pnpm setup --force     # 覆盖已存在的 .env（默认跳过，绝不覆盖用户已有配置）
+//   pnpm env:init             # 扫描根与 apps/* 下的环境/Wrangler 模板，缺失则复制
+//   pnpm env:init --force     # 覆盖已存在的文件（默认跳过，绝不覆盖用户已有配置）
 //
 // 行为：
-//   - apps/*/.env.example → apps/*/.env（app 级变量）
-//   - apps/web/.env 是全仓库唯一 env 事实源：DATABASE_*、VITE_APP_URL 以及
+//   - .env.example → .env（根及 apps/*）
+//   - apps/*/.dev.vars.example → apps/*/.dev.vars（本地 workerd 运行时变量覆盖）
+//   - apps/*/wrangler.example.jsonc → apps/*/wrangler.jsonc（Cloudflare Workers 配置）
+//   - apps/web/.env 是全仓库唯一 env 事实源：VITE_APP_URL 以及
 //     BETTER_AUTH_SECRET 等都在这里维护，不再有根 .env
 //     （生产取值见 apps/web/.env.production.example，不被本脚本自动复制）
-//   - 复制带占位符的 .env.example 时自动生成随机 BETTER_AUTH_SECRET
-//   - 已存在的 .env 默认跳过并提示，保证重复执行是幂等安全的
-//   - 结束后打印后续步骤（db:migrate / dev）
+//   - 同次初始化中为 .env 与 .dev.vars 共享同一随机生成的 BETTER_AUTH_SECRET
+//   - 已存在的文件默认跳过并提示，保证重复执行是幂等安全的
+//   - 结束后打印后续步骤（doctor / db:migrate / dev:web）
 //
 // 零额外依赖：参数解析用 node:util parseArgs，随机密钥用 node:crypto。
 
@@ -45,8 +47,16 @@ export function materializeContent(content, opts = {}) {
   return content.split(SECRET_PLACEHOLDER).join(secret);
 }
 
+const APP_TEMPLATE_PAIRS = [
+  { exampleName: ".env.example", targetName: ".env" },
+  { exampleName: ".dev.vars.example", targetName: ".dev.vars" },
+  { exampleName: "wrangler.example.jsonc", targetName: "wrangler.jsonc" },
+];
+
 /**
- * 扫描根目录与 apps/* 下所有 .env.example，返回 { example, target, rel } 列表。
+ * 扫描根目录与 apps/* 下所有配置模板（.env.example / .dev.vars.example / wrangler.example.jsonc），
+ * 返回 { example, target, rel } 列表。
+ * Discover starter templates under root and `apps/*`.
  * @param {string} rootDir 仓库根目录
  */
 export function discoverExamples(rootDir) {
@@ -60,26 +70,33 @@ export function discoverExamples(rootDir) {
   if (existsSync(appsDir)) {
     for (const name of readdirSync(appsDir, { withFileTypes: true })) {
       if (!name.isDirectory()) continue;
-      const example = join(appsDir, name.name, ".env.example");
-      if (!existsSync(example)) continue;
-      entries.push({
-        example,
-        target: join(appsDir, name.name, ".env"),
-        rel: join("apps", name.name, ".env"),
-      });
+      for (const { exampleName, targetName } of APP_TEMPLATE_PAIRS) {
+        const example = join(appsDir, name.name, exampleName);
+        if (!existsSync(example)) continue;
+        entries.push({
+          example,
+          target: join(appsDir, name.name, targetName),
+          rel: join("apps", name.name, targetName),
+        });
+      }
     }
   }
   return entries;
 }
 
 /**
- * 执行复制：已存在且未指定 force 时跳过。返回结果摘要，log 可注入便于测试。
+ * 执行复制：已存在且未指定 force 时跳过；同次运行共享同一随机 BETTER_AUTH_SECRET。
+ * Copy missing template files idempotently; share one generated BETTER_AUTH_SECRET across targets.
  * @param {string} rootDir 仓库根目录
- * @param {{ force?: boolean, log?: (msg: string) => void }} [opts]
+ * @param {{ force?: boolean, secret?: string, log?: (msg: string) => void }} [opts]
  * @returns {{ created: string[], skipped: string[] }}
  */
 export function copyEnvFiles(rootDir, opts = {}) {
-  const { force = false, log = (msg) => process.stdout.write(`${msg}\n`) } = opts;
+  const {
+    force = false,
+    secret = renderSecret(),
+    log = (msg) => process.stdout.write(`${msg}\n`),
+  } = opts;
   const created = [];
   const skipped = [];
 
@@ -89,7 +106,7 @@ export function copyEnvFiles(rootDir, opts = {}) {
       log(`  ↷ 跳过 ${rel}（已存在；如需覆盖请加 --force）`);
       continue;
     }
-    const content = materializeContent(readFileSync(example, "utf8"));
+    const content = materializeContent(readFileSync(example, "utf8"), { secret });
     writeFileSync(target, content);
     created.push(rel);
     log(
@@ -102,6 +119,7 @@ export function copyEnvFiles(rootDir, opts = {}) {
 
 /**
  * 打印后续步骤提示。
+ * Render quick-start next steps after initialization.
  * @param {{ created: string[], skipped: string[] }} result
  */
 export function renderNextSteps(result) {
@@ -109,13 +127,18 @@ export function renderNextSteps(result) {
     "",
     "后续步骤：",
     "  1. pnpm install",
-    '  2. 编辑 apps/web/.env 填写密钥（留空的功能以"不启用"姿态运行）',
+    "  2. 按需编辑 apps/web/.env 与 apps/web/.dev.vars（留空的功能保持安全关闭）",
+    "  3. pnpm doctor        # 检查本地开发前置条件",
   ];
-  if (result.created.some((p) => p === join("apps", "web", ".env"))) {
-    lines.push("  3. pnpm db:migrate    # 将迁移应用到本地数据库");
-    lines.push("  4. pnpm dev           # 启动开发服务");
+  const hasWebFiles =
+    result.created.some((p) => p.startsWith(join("apps", "web"))) ||
+    result.skipped.some((p) => p.startsWith(join("apps", "web")));
+  if (hasWebFiles) {
+    lines.push("  4. pnpm db:migrate    # 将迁移应用到本地 D1 数据库");
+    lines.push("  5. pnpm db:seed       # （可选）初始化管理员账号与示例博客");
+    lines.push("  6. pnpm dev:web       # 启动 Web 前后端服务");
   } else {
-    lines.push("  3. pnpm dev");
+    lines.push("  4. pnpm dev:web");
   }
   lines.push("");
   return lines.join("\n");

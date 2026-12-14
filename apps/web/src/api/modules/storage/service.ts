@@ -59,8 +59,7 @@ export function matchesImageMagicBytes(body: Uint8Array, contentType: string): b
   }
   if (mime === "image/webp") {
     return (
-      hasBytesAt(body, 0, [0x52, 0x49, 0x46, 0x46]) &&
-      hasBytesAt(body, 8, [0x57, 0x45, 0x42, 0x50])
+      hasBytesAt(body, 0, [0x52, 0x49, 0x46, 0x46]) && hasBytesAt(body, 8, [0x57, 0x45, 0x42, 0x50])
     );
   }
   if (mime === "image/avif" || mime === "image/heic" || mime === "image/heif") {

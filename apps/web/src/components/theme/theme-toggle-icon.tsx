@@ -1,15 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Moon, Sun } from "@/lib/icons";
 import { useTheme } from "@/lib/theme";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export function ThemeToggleIcon() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(emptySubscribe, getClientSnapshot, getServerSnapshot);
 
   const isDark = resolvedTheme === "dark";
 

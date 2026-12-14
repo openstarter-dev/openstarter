@@ -142,21 +142,23 @@ import { inviteBatchBody, listQuery } from "../../../schema/admin/overview";
 
 ## Commands
 
-| Task                      | Command                                                                   |
-| ------------------------- | ------------------------------------------------------------------------- |
-| **Install deps**          | `pnpm install`                                                            |
-| **Env templates init**    | `pnpm env:init` (`scripts/setup-env.mjs`)                                 |
-| **Dev (all)**             | `pnpm dev`                                                                |
+| Task                      | Command                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------- |
+| **Install deps**          | `pnpm install`                                                                               |
+| **Env templates init**    | `pnpm env:init` (`scripts/setup-env.mjs`)                                                    |
+| **Preflight check**       | `pnpm doctor` (`scripts/doctor.mjs`)                                                         |
+| **Dev (all)**             | `pnpm dev`                                                                                   |
 | **Dev (per app)**         | `pnpm dev:web` / `dev:desktop` / `dev:extension` / `dev:mobile` / `dev:mini-app` / `dev:cli` |
-| **Build (all/specific)**  | `pnpm build` / `pnpm build:web` (`build:*` exists for every app)          |
-| **Lint / Format**         | `pnpm lint` / `pnpm format`                                               |
-| **Lint fix / Format fix** | `pnpm lint:fix` / `pnpm format:fix`                                       |
-| **Test (all/specific)**   | `pnpm test` / `pnpm --filter web test`                                    |
-| **Test coverage**         | `pnpm test:coverage`                                                      |
-| **Type check**            | `pnpm check-types`                                                        |
-| **DB generate**           | `pnpm db:generate`                                                        |
-| **DB migrate**            | `pnpm db:migrate` (local D1) / `pnpm -F web db:migrate:prod` (cloud)      |
-| **Deploy (web)**          | `pnpm deploy` (= `pnpm --filter web deploy`)                              |
+| **Build (all/specific)**  | `pnpm build` / `pnpm build:web` (`build:*` exists for every app)                             |
+| **Lint / Format**         | `pnpm lint` / `pnpm format`                                                                  |
+| **Lint fix / Format fix** | `pnpm lint:fix` / `pnpm format:fix`                                                          |
+| **Test (all/specific)**   | `pnpm test` / `pnpm --filter web test`                                                       |
+| **Test coverage**         | `pnpm test:coverage`                                                                         |
+| **Type check**            | `pnpm check-types`                                                                           |
+| **DB generate**           | `pnpm db:generate` (uses `drizzle.config.local.ts`)                                          |
+| **DB migrate**            | `pnpm db:migrate` (local D1) / `pnpm -F web db:migrate:prod` (`drizzle.config.ts`)           |
+| **DB seed (local)**       | `pnpm db:seed` (`apps/web/scripts/seed-local.mjs`)                                           |
+| **Deploy (web)**          | `pnpm deploy` / `pnpm --filter web run deploy`                                               |
 
 ## Environment
 
@@ -341,20 +343,16 @@ runs through wrangler — `pnpm db:migrate` (`wrangler d1 migrations apply DB
 --local`) locally and `db:migrate:prod` (drizzle-kit d1-http) against the
 cloud database (drizzle-kit config lives in `apps/web`).
 
-Auth rate limiting: `/api/auth/*` is limited by the Cloudflare `ratelimits`
-bindings declared in `wrangler.jsonc` (see `wrangler.example.jsonc`:
-`AUTH_RATE_LIMIT_DEFAULT` / `_SIGNIN` / `_SIGNUP` / `_STRICT`), enforced by
-`src/api/middleware/auth-rate-limit.ts` with the path rules in
-`src/api/modules/auth/rate-limit-rules.ts` — edge-local counters, zero D1
-writes. When the bindings are absent the middleware is a no-op and better-auth's
-own D1-backed limiter takes over with the same rules (`customRules`), so the
-limits hold either way; add the bindings to drop the per-request D1 writes.
+Auth rate limiting: `/api/auth/*` uses Better-Auth's built-in D1-backed rate
+limiter (`src/api/modules/auth/server.ts`) configured with the path rules in
+`src/api/modules/auth/rate-limit-rules.ts` (`customRules`), enabled automatically
+in all non-test environments.
 
 ## Troubleshooting
 
-| Issue                   | Fix                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------- |
-| Env vars not loaded     | Create `apps/web/.env`; each entry point reads it (see Environment above)             |
-| Module resolution fails | `rm -rf node_modules && pnpm install`                                                 |
-| Type errors in IDE      | `pnpm check-types`; restart TS server                                                 |
+| Issue                   | Fix                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| Env vars not loaded     | Create `apps/web/.env`; each entry point reads it (see Environment above)          |
+| Module resolution fails | `rm -rf node_modules && pnpm install`                                              |
+| Type errors in IDE      | `pnpm check-types`; restart TS server                                              |
 | Tests fail on import    | Verify app path alias in `tsconfig.json` (web/mobile/mini-app use `@/*` → `src/*`) |

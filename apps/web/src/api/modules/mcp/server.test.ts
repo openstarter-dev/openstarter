@@ -73,7 +73,7 @@ describe("mcp module", () => {
   });
 
   afterAll(async () => {
-    await harness.close();
+    await (harness as McpTestHarness | undefined)?.close();
   });
 
   beforeEach(async () => {

@@ -75,7 +75,12 @@ export const PRICING_TIERS: PricingTier[] = [
     icon: Building2,
     priceMonthly: "custom",
     description: "Scale-grade controls, custom SLAs, and dedicated onboarding.",
-    features: ["Unlimited MAU & seats", "Custom OAuth / SSO", "Dedicated architecture review", "SLA & DPA"],
+    features: [
+      "Unlimited MAU & seats",
+      "Custom OAuth / SSO",
+      "Dedicated architecture review",
+      "SLA & DPA",
+    ],
     cta: { kind: "link", label: "Contact sales", to: "/login" },
   },
 ];
@@ -130,7 +135,12 @@ export function getLocalizedPricingCopy(locale: MarketingLocale) {
           icon: Building2,
           priceMonthly: "custom",
           description: "面向大型团队的高并发保障、专属支持与定制交付。",
-          features: ["无限月活与团队席位", "定制 OAuth / 企业单点登录", "专属架构咨询支持", "SLA 服务协议与 DPA"],
+          features: [
+            "无限月活与团队席位",
+            "定制 OAuth / 企业单点登录",
+            "专属架构咨询支持",
+            "SLA 服务协议与 DPA",
+          ],
           cta: { kind: "link", label: "联系销售", to: "/login" },
         },
       ] satisfies PricingTier[],

@@ -14,9 +14,7 @@ export function Features() {
         <Badge className="mb-3 font-mono text-xs" variant="secondary">
           {copy.eyebrow}
         </Badge>
-        <h2 className="text-balance font-bold text-3xl tracking-tight sm:text-4xl">
-          {copy.title}
-        </h2>
+        <h2 className="text-balance font-bold text-3xl tracking-tight sm:text-4xl">{copy.title}</h2>
         <p className="mt-3 text-pretty text-muted-foreground sm:text-base">{copy.subtitle}</p>
       </div>
 

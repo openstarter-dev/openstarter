@@ -10,7 +10,7 @@ interface LayoutProps {
   className?: string;
 }
 
-export function Layout({ children, className }: LayoutProps) {
+export function Layout({ children, className: _className }: LayoutProps) {
   return (
     <div className="bg-background text-foreground flex min-h-screen w-full flex-col font-sans text-base">
       <ErrorBoundary>

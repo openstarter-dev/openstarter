@@ -56,24 +56,24 @@ boring 80% that every SaaS needs but nobody wants to build:
 
 ## Tech Stack
 
-| Layer     | Technology                                                            |
-| --------- | --------------------------------------------------------------------- |
-| Framework | TanStack Start + TanStack Router (file-based, SSR)                    |
+| Layer     | Technology                                                                  |
+| --------- | --------------------------------------------------------------------------- |
+| Framework | TanStack Start + TanStack Router (file-based, SSR)                          |
 | Hosting   | Cloudflare Workers (official `@cloudflare/vite-plugin`, workerd everywhere) |
-| Backend   | Hono (mounted at `/api/*`, RPC client)                                |
-| Auth      | Better-Auth (sessions, OAuth, 2FA, passkey, orgs)                     |
-| Database  | Drizzle ORM — Cloudflare D1 (real D1 in local dev too, via workerd)   |
-| UI        | shadcn + Base UI primitives, Tailwind CSS v4, next-themes             |
-| Monorepo  | Turborepo + pnpm workspaces                                           |
-| Desktop   | Electron (electron-builder + auto-update)                             |
-| Mobile    | Expo (React Native)                                                   |
-| Extension | WXT + React                                                           |
-| Mini-App  | Taro (WeChat)                                                         |
-| Email     | Resend + Cloudflare, React Email                                      |
-| Payments  | Stripe, PayPal, Alipay, WeChat Pay                                    |
-| i18n      | inlang / Paraglide (web, extension)、i18next + react-i18next (mobile) |
-| Testing   | Vitest                                                                |
-| Linting   | oxlint + oxfmt                                                        |
+| Backend   | Hono (mounted at `/api/*`, RPC client)                                      |
+| Auth      | Better-Auth (sessions, OAuth, 2FA, passkey, orgs)                           |
+| Database  | Drizzle ORM — Cloudflare D1 (real D1 in local dev too, via workerd)         |
+| UI        | shadcn + Base UI primitives, Tailwind CSS v4, next-themes                   |
+| Monorepo  | Turborepo + pnpm workspaces                                                 |
+| Desktop   | Electron (electron-builder + auto-update)                                   |
+| Mobile    | Expo (React Native)                                                         |
+| Extension | WXT + React                                                                 |
+| Mini-App  | Taro (WeChat)                                                               |
+| Email     | Resend + Cloudflare, React Email                                            |
+| Payments  | Stripe, PayPal, Alipay, WeChat Pay                                          |
+| i18n      | inlang / Paraglide (web, extension)、i18next + react-i18next (mobile)       |
+| Testing   | Vitest                                                                      |
+| Linting   | oxlint + oxfmt                                                              |
 
 ## Project Structure
 
@@ -108,13 +108,11 @@ were inlined into the apps that consume them — each app is self-contained.
 
 ```bash
 pnpm install
-cp apps/web/.env.example apps/web/.env
-# Set a strong BETTER_AUTH_SECRET in apps/web/.env:
-#   openssl rand -hex 32
-# Also copy apps/web/wrangler.example.jsonc to apps/web/wrangler.jsonc
-# (local dev runs against a real D1 via wrangler getPlatformProxy).
-pnpm db:migrate
-pnpm dev
+pnpm env:init        # copies .env, .dev.vars & wrangler.jsonc templates and generates BETTER_AUTH_SECRET
+pnpm doctor          # verifies Node version, local configs, and D1 status
+pnpm db:migrate      # applies Drizzle SQLite migrations to local D1
+pnpm db:seed         # (optional) seeds an admin user and sample blog posts
+pnpm dev:web         # starts TanStack Start + Hono API in local workerd
 ```
 
 `apps/web/.env` is the single environment source for the whole monorepo.
@@ -162,10 +160,9 @@ Fill in the placeholders:
 Then deploy and finish the one-time setup:
 
 ```bash
-pnpm --filter web deploy     # vite build + wrangler deploy
+pnpm --filter web run deploy   # vite build + wrangler deploy
 cd apps/web && wrangler secret put BETTER_AUTH_SECRET
-cd apps/web && wrangler secret put CONFIG_ENCRYPTION_KEY
-cd apps/web && wrangler d1 migrations apply openstarter-db --remote
+pnpm -F web db:migrate:prod    # applies migrations to remote D1 via drizzle.config.ts
 ```
 
 - The custom-domain zone must be active in the same Cloudflare account. Wrangler
@@ -182,6 +179,5 @@ cd apps/web && wrangler d1 migrations apply openstarter-db --remote
 - **X (Twitter)**: [@kirin092600](https://x.com/kirin092600)
 - **微信**: shilipai0926
 - **微信群**: shilipai0926
-- **Contributing**: see [CONTRIBUTING.md](./CONTRIBUTING.md)
 
 If openstarter helps you ship faster, consider giving it a ⭐️

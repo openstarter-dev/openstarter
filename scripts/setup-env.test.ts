@@ -53,16 +53,23 @@ describe("materializeContent", () => {
 });
 
 describe("discoverExamples", () => {
-  it("收集根目录与 apps/*/ 的样例，忽略无样例目录与文件", () => {
+  it("收集根目录与 apps/*/ 的环境及 wrangler 样例，忽略无样例目录与文件", () => {
     const dir = makeTmp();
     writeFileSync(join(dir, ".env.example"), "ROOT=1\n");
     mkdirSync(join(dir, "apps", "web"), { recursive: true });
     writeFileSync(join(dir, "apps", "web", ".env.example"), "WEB=1\n");
-    mkdirSync(join(dir, "apps", "empty")); // 无 .env.example，应被忽略
+    writeFileSync(join(dir, "apps", "web", ".dev.vars.example"), "DEV=1\n");
+    writeFileSync(join(dir, "apps", "web", "wrangler.example.jsonc"), "{}\n");
+    mkdirSync(join(dir, "apps", "empty")); // 无模板，应被忽略
     writeFileSync(join(dir, "apps", "stray.txt"), "not a dir\n");
 
     const entries = discoverExamples(dir);
-    expect(entries.map((e) => e.rel)).toEqual([".env", join("apps", "web", ".env")]);
+    expect(entries.map((e) => e.rel)).toEqual([
+      ".env",
+      join("apps", "web", ".env"),
+      join("apps", "web", ".dev.vars"),
+      join("apps", "web", "wrangler.jsonc"),
+    ]);
   });
 });
 
@@ -93,18 +100,28 @@ describe("copyEnvFiles", () => {
     expect(readFileSync(join(dir, ".env"), "utf8")).toBe("ROOT=1\n");
   });
 
-  it("复制含占位密钥的模板时自动生成真实密钥", () => {
+  it("复制含占位密钥的模板时为 .env 与 .dev.vars 自动生成一致的真实密钥", () => {
     const dir = makeTmp();
     mkdirSync(join(dir, "apps", "web"), { recursive: true });
     writeFileSync(
       join(dir, "apps", "web", ".env.example"),
       "BETTER_AUTH_SECRET=replace-with-a-strong-secret-at-least-32-chars\n",
     );
+    writeFileSync(
+      join(dir, "apps", "web", ".dev.vars.example"),
+      "BETTER_AUTH_SECRET=replace-with-a-strong-secret-at-least-32-chars\n",
+    );
+    writeFileSync(join(dir, "apps", "web", "wrangler.example.jsonc"), '{"name":"openstarter"}\n');
 
     copyEnvFiles(dir, { log });
-    const out = readFileSync(join(dir, "apps", "web", ".env"), "utf8");
-    expect(out.startsWith("BETTER_AUTH_SECRET=")).toBe(true);
-    expect(out).not.toContain("replace-with-a-strong-secret");
-    expect(out.slice("BETTER_AUTH_SECRET=".length).trim().length).toBeGreaterThanOrEqual(32);
+    const envOut = readFileSync(join(dir, "apps", "web", ".env"), "utf8");
+    const varsOut = readFileSync(join(dir, "apps", "web", ".dev.vars"), "utf8");
+    const wranglerOut = readFileSync(join(dir, "apps", "web", "wrangler.jsonc"), "utf8");
+
+    expect(envOut.startsWith("BETTER_AUTH_SECRET=")).toBe(true);
+    expect(envOut).not.toContain("replace-with-a-strong-secret");
+    expect(envOut.slice("BETTER_AUTH_SECRET=".length).trim().length).toBeGreaterThanOrEqual(32);
+    expect(varsOut).toBe(envOut);
+    expect(wranglerOut).toBe('{"name":"openstarter"}\n');
   });
 });

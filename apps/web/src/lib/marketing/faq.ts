@@ -84,7 +84,8 @@ export function getLocalizedFaqCopy(locale: MarketingLocale) {
   return {
     eyebrow: "FAQ",
     title: "Frequently asked questions",
-    subtitle: "Everything you need to know about the stack, database, payments, and monorepo setup.",
+    subtitle:
+      "Everything you need to know about the stack, database, payments, and monorepo setup.",
     entries: FAQ_ENTRIES,
   };
 }

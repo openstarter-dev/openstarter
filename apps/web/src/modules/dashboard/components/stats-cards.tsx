@@ -1,14 +1,7 @@
 import { m } from "@/i18n/messages";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Activity,
-  CreditCard,
-  KeyRound,
-  Coins,
-  TrendingUp,
-  Wallet,
-} from "@/lib/icons";
+import { Activity, CreditCard, KeyRound, Coins, TrendingUp, Wallet } from "@/lib/icons";
 import type { LucideIcon } from "@/lib/icons";
 
 import type { DashboardStats } from "./stats-view";

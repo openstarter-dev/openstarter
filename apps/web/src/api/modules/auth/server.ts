@@ -26,10 +26,7 @@ import { MAGIC_LINK_EXPIRES_IN, OTP_EXPIRES_IN } from "./auth.config";
 import { authSchema, organizationTeams } from "./auth-database-schema";
 import { createAuthEmailCallbacks, createChangeEmailOptions } from "./email-callbacks";
 import { env } from "./env";
-import {
-  AUTH_RATE_LIMIT_DEFAULT,
-  toBetterAuthCustomRules,
-} from "./rate-limit-rules";
+import { AUTH_RATE_LIMIT_DEFAULT, toBetterAuthCustomRules } from "./rate-limit-rules";
 import { hooks } from "./hooks";
 import { redeemInviteCode, validateInviteCode } from "./invite-codes";
 import { readBooleanEnv, readEnv, readPositiveNumberEnv } from "../../lib/env";

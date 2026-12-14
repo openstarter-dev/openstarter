@@ -84,7 +84,7 @@ const { data } = (await res.json()) as { data: MyType };
 | 框架     | Taro v4 (React)                   |
 | 状态管理 | zustand                           |
 | API      | 手写 fetch 封装 (services/client) |
-| 认证     | @openstarter/auth (better-auth)   |
+| 认证     | better-auth + Bearer Token        |
 | 样式     | SCSS                              |
 | 平台     | 微信小程序                        |
 

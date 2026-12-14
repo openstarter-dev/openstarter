@@ -104,9 +104,7 @@ export async function startCheckout(params: StartCheckoutParams): Promise<Checko
   }
 }
 
-export type WebhookResult =
-  | { message: string; ok: false; status: 400 | 401 | 500 }
-  | { ok: true };
+export type WebhookResult = { message: string; ok: false; status: 400 | 401 | 500 } | { ok: true };
 
 export async function processPaymentWebhook(
   providerName: string,

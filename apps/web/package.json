@@ -11,6 +11,7 @@
     "generate:routes": "tsr generate",
     "db:generate": "drizzle-kit generate --config=drizzle.config.local.ts",
     "db:migrate:prod": "drizzle-kit migrate",
+    "db:seed": "node scripts/seed-local.mjs",
     "test": "vitest --run",
     "test:coverage": "vitest --run --coverage",
     "check-types": "tsr generate && tsc --noEmit"
@@ -82,10 +83,10 @@
     "drizzle-kit": "^0.31.8",
     "jsdom": "^29.0.2",
     "miniflare": "4.20260714.0",
+    "tailwindcss": "^4.2.2",
     "typescript": "catalog:",
     "vite": "^8.0.8",
     "vitest": "4.1.10",
-    "wrangler": "^4.162.0",
-    "tailwindcss": "^4.2.2"
+    "wrangler": "^4.162.0"
   }
 }
