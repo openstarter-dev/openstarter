@@ -1,4 +1,13 @@
-import { tryGetCloudflareEnv } from "./cloudflare-env.mjs";
+// Dynamically load Cloudflare Workers env; falls back to undefined in Node/Vitest where `cloudflare:workers` is absent.
+// 动态读取 Cloudflare Workers 环境对象；在缺少 `cloudflare:workers` 的 Node/Vitest 环境中安全回退为 undefined。
+async function tryGetCloudflareEnv(): Promise<Record<string, unknown> | undefined> {
+  try {
+    const mod = await import(/* @vite-ignore */ "cloudflare:workers");
+    return mod.env as unknown as Record<string, unknown>;
+  } catch {
+    return undefined;
+  }
+}
 
 const cloudflareEnv = await tryGetCloudflareEnv();
 

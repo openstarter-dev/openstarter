@@ -5,7 +5,6 @@ import { sql } from "drizzle-orm";
 import { isKnownRole, toPermissionRequest } from "@/shared/rbac";
 import type { Database } from "../db/server";
 import { createSqliteTestDb, disposeSqliteTestDb } from "../db/testing";
-import { resolveIdentity } from "../middleware/rate-limit";
 import { matchesImageMagicBytes } from "../modules/storage/service";
 import { sanitizeAttachments } from "../modules/support/tickets/service";
 import { containsLike, escapeLikePattern } from "./sql";
@@ -101,24 +100,6 @@ describe("api security and boundary property invariants", () => {
       expect(matchesImageMagicBytes(new Uint8Array(bytes), mime)).toBe(true);
       expect(matchesImageMagicBytes(htmlSpoof, mime)).toBe(false);
       expect(matchesImageMagicBytes(new Uint8Array(bytes.slice(0, 2)), mime)).toBe(false);
-    }
-  });
-
-  it("resolveIdentity ignores spoofed proxy headers when userId and cf-connecting-ip are absent in production", () => {
-    const origEnv = process.env.NODE_ENV;
-    process.env.NODE_ENV = "production";
-    try {
-      const spoofed = new Headers({
-        "x-forwarded-for": "1.2.3.4",
-        "x-real-ip": "5.6.7.8",
-      });
-      expect(resolveIdentity(undefined, spoofed)).toBeUndefined();
-      expect(resolveIdentity(undefined, new Headers({ "cf-connecting-ip": "203.0.113.1" }))).toBe(
-        "ip:203.0.113.1",
-      );
-      expect(resolveIdentity("user-1", spoofed)).toBe("u:user-1");
-    } finally {
-      process.env.NODE_ENV = origEnv;
     }
   });
 

@@ -3,7 +3,6 @@ import { Hono } from "hono";
 
 import { zValidator } from "../../../lib/validator";
 import { requireAuth } from "../../../middleware/auth";
-import { rateLimit } from "../../../middleware/rate-limit";
 import { idParam } from "../../../schema";
 import {
   createBody,
@@ -28,7 +27,6 @@ export const ticketsRouter = new Hono()
   .post(
     "/",
     requireAuth,
-    rateLimit({ max: 5, scope: "tickets-create", windowSec: 60 }),
     zValidator("json", createBody),
     async (c) => {
       const body = c.req.valid("json");
@@ -75,7 +73,6 @@ export const ticketsRouter = new Hono()
   .post(
     "/:id/messages",
     requireAuth,
-    rateLimit({ max: 20, scope: "tickets-reply", windowSec: 60 }),
     zValidator("param", idParam),
     zValidator("json", replyBody),
     async (c) => {

@@ -28,7 +28,6 @@ import { createAuthEmailCallbacks, createChangeEmailOptions } from "./email-call
 import { env } from "./env";
 import {
   AUTH_RATE_LIMIT_DEFAULT,
-  authRateLimitBindingAvailable,
   toBetterAuthCustomRules,
 } from "./rate-limit-rules";
 import { hooks } from "./hooks";
@@ -321,7 +320,7 @@ export const auth = betterAuth({
     tanstackStartCookies(),
   ],
   rateLimit: {
-    enabled: env.NODE_ENV !== NodeEnv.TEST && !authRateLimitBindingAvailable(),
+    enabled: env.NODE_ENV !== NodeEnv.TEST,
     max: AUTH_RATE_LIMIT_DEFAULT.max,
 
     customRules: toBetterAuthCustomRules(),

@@ -8,7 +8,6 @@ import { HTTPException } from "hono/http-exception";
 import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
 
-import { authRateLimit } from "./middleware/auth-rate-limit";
 import { adminRouter } from "./modules/admin/router";
 import { referralRouter } from "./modules/referral";
 import { billingRouter } from "./modules/billing/router";
@@ -38,7 +37,6 @@ const api = app.basePath("/api");
 api.use("*", requestId());
 api.use("*", secureHeaders({ crossOriginOpenerPolicy: false, crossOriginResourcePolicy: false }));
 
-api.use("/auth/*", authRateLimit);
 api.on(["POST", "GET"], "/auth/*", (c) => createAuth().handler(c.req.raw));
 
 const routes = api
