@@ -218,8 +218,6 @@ export async function listPosts(params: ListPostsParams): Promise<ListPostsResul
     conditions.push(eq(post.status, params.status));
   }
   if (params.search !== undefined && params.search !== "") {
-    // Escape LIKE wildcards so search strings match literally.
-    // 转义 LIKE 通配符，防止用户搜索中的 % / _ 触发意外全表匹配。
     const searchCondition = or(
       containsLike(post.title, params.search),
       containsLike(post.slug, params.search),

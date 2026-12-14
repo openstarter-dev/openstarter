@@ -46,8 +46,6 @@ describe("api security and boundary property invariants", () => {
       await database.insert(testItems).values({ id: `row-${idx}`, label: samples[idx]! });
     }
 
-    // Searching for "%" or "_" must only match rows actually containing those literal characters.
-    // 搜索 "%" 或 "_" 时，仅能命中实际包含这些字面字符的行，不能退化为通配符全表匹配。
     const pctRows = await database
       .select()
       .from(testItems)

@@ -152,8 +152,6 @@ function TierCard({
   );
 }
 
-// Pricing tiers section with optional heading (hidden on standalone /pricing route).
-// 定价方案展示区块；支持隐藏内置标题以兼容独立 /pricing 页面页头。
 export function PricingSection({ showHeading = true }: { showHeading?: boolean }) {
   const navigate = useNavigate();
   const { data: session } = authClient.useSession();

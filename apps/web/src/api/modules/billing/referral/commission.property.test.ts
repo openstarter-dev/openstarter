@@ -104,15 +104,11 @@ describe("referral and commission property invariants", () => {
       codes.set(id, await getOrCreateReferralCode(id));
     }
 
-    // Reverse second-level attack: B -> C succeeds, then A -> B must be rejected.
-    // 逆向二级链路攻击：先 B -> C 成功，再尝试 A -> B 必须被拒绝。
     expect((await bindReferral({ code: codes.get("u1")!, userId: "u2" })).ok).toBe(true);
     const reverseSecondLevel = await bindReferral({ code: codes.get("u0")!, userId: "u1" });
     expect(reverseSecondLevel.ok).toBe(false);
     expect(reverseSecondLevel.error).toBe("NO_SECOND_LEVEL");
 
-    // Concurrent mutual race: u3 <-> u4 must produce at most one directed edge, zero cycles.
-    // 并发互绑竞态：u3 <-> u4 最多只能成立一条有向边，绝不能形成环。
     await Promise.all([
       bindReferral({ code: codes.get("u3")!, userId: "u4" }),
       bindReferral({ code: codes.get("u4")!, userId: "u3" }),
@@ -140,8 +136,6 @@ describe("referral and commission property invariants", () => {
     for (const deg of inDegree.values()) {
       expect(deg).toBeLessThanOrEqual(1);
     }
-    // No node can be both a referrer and a referred user (strict depth <= 1, acyclic).
-    // 任何节点不得同时出现在推荐人与被推荐人集合中（严格单层深度 <= 1 且无环）。
     for (const node of referrers) {
       expect(referredSet.has(node)).toBe(false);
     }

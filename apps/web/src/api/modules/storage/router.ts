@@ -14,8 +14,6 @@ const BAD_REQUEST_STATUS = 400;
 const BYTES_PER_KB = 1024;
 const DATA_URL_PREFIX = /^data:[^;]+;base64,/;
 
-// Estimate decoded byte size from a base64 string before allocating buffers.
-// 在分配 Buffer 前先估算 Base64 解码后的字节大小，避免超大载荷耗尽内存。
 function estimateBase64Bytes(raw: string): number {
   const cleaned = raw.replace(DATA_URL_PREFIX, "");
   const padding = cleaned.endsWith("==") ? 2 : cleaned.endsWith("=") ? 1 : 0;
@@ -38,8 +36,6 @@ function hasArrayBuffer(value: object): value is MultipartFilePart {
   return typeof (value as { arrayBuffer?: unknown }).arrayBuffer === "function";
 }
 
-// Validate file count and per-file size before reading multipart bodies into memory.
-// 在将 multipart 文件内容读入 Workers 内存前，先校验文件数量与单文件大小上限。
 async function parseMultipart(request: Request, maxKb: number): Promise<UploadInput[]> {
   const maxBytes = maxKb * BYTES_PER_KB;
   const form = await request.formData();
@@ -69,8 +65,6 @@ async function parseMultipart(request: Request, maxKb: number): Promise<UploadIn
   );
 }
 
-// Validate base64 item size before decoding to guard against oversized JSON payloads.
-// 在解码 Base64 前校验估算大小，防止超大 JSON 载荷占用过多内存。
 async function parseBase64(request: Request, maxKb: number): Promise<UploadInput[]> {
   const maxBytes = maxKb * BYTES_PER_KB;
   const json: unknown = await request.json();
@@ -102,8 +96,6 @@ export const storageRouter = new Hono().post(
     const contentType = c.req.header("content-type") ?? "";
     const maxKb = await resolveUploadLimitKb();
 
-    // Early reject based on Content-Length header when clearly above batch ceiling.
-    // 若 Content-Length 明显超过整批上限（含 multipart/base64 编码开销），提前拒绝。
     const rawContentLength = Number(c.req.header("content-length") ?? "");
     const maxRequestBytes = maxKb > 0 ? Math.ceil(maxKb * BYTES_PER_KB * MAX_FILES * 1.5) : 0;
     if (

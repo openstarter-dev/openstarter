@@ -1,6 +1,3 @@
-// Better-Auth built-in D1 rate-limit rule definitions.
-// Better-Auth 内置 D1 限流规则定义。
-
 export interface AuthRateLimitRule {
   max: number;
   window: number;

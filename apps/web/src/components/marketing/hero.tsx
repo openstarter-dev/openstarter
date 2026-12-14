@@ -6,8 +6,6 @@ import { getHeroCopy, resolveMarketingLocale } from "@/lib/marketing/content";
 import { Link } from "@tanstack/react-router";
 import { HeroPreview } from "./hero-preview";
 
-// Primary landing hero with radial spotlight, session-aware CTA, and interactive preview.
-// 营销首页首屏区块，包含环境光背景、感知登录态的行动按钮及交互式架构预览。
 export function Hero() {
   const { data: session } = authClient.useSession();
   const locale = resolveMarketingLocale();
@@ -18,7 +16,6 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden border-b border-border/50">
-      {/* Subtle atmospheric grid & spotlight backdrop / 轻量网格与径向光晕背景 */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_75%_55%_at_50%_-10%,var(--muted),transparent_70%)]"

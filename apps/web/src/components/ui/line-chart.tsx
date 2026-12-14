@@ -1,10 +1,3 @@
-// 零依赖原生 SVG 双折线图（如授予/消耗两条序列）。
-// 取代 shadcn chart.tsx（recharts ~100KB gzip），仪表盘按需加载也省不掉这笔体积。
-// 交互：透明覆盖层捕获指针/焦点 → 十字准星 + 气泡读数（列出全部序列）；
-// 键盘 ←/→/Home/End 步进，读数走 slider 的 aria-valuetext。
-// 色板只验证了两组（light/dark 双模式 5 项全过，见 dataviz validate_palette），
-// 序列数超过 2 之前必须先补验配色。
-
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -12,13 +5,10 @@ import { cn } from "@/lib/utils";
 import { buildMonotonePath, niceScale } from "./line-chart-utils";
 
 export interface LineChartSeries {
-  /** data 项上的取值键。 */
   dataKey: string;
-  /** 图例/读数中的序列名。 */
   label: string;
 }
 
-/** data 项：须含字符串 date 键；序列值经 Number() 取值，接口无需索引签名。 */
 export interface LineChartPoint {
   date: string;
 }
@@ -26,11 +16,9 @@ export interface LineChartPoint {
 const CHART_HEIGHT = 240;
 const PADDING = { bottom: 28, left: 48, right: 16, top: 16 };
 const Y_TICK_COUNT = 4;
-/** 气泡估算尺寸：钳位/翻转用，无需精确。 */
 const TOOLTIP_HALF_WIDTH = 72;
 const TOOLTIP_ESTIMATED_HEIGHT = 72;
 
-/** 序列色板：slot-1 蓝（沿用 app --chart-2）+ slot-2 橙（暗底按表面提亮）。 */
 const paletteStyle = `
 [data-slot="line-chart"] { --line-chart-1: #3a81f6; --line-chart-2: #eb6834; }
 .dark [data-slot="line-chart"] { --line-chart-2: #d95926; }
@@ -40,7 +28,6 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-/** 序列取值：LineChartPoint 只约束 date 键，数值键经断言读取。 */
 function seriesValue(point: LineChartPoint, dataKey: string): number {
   return Number((point as unknown as Record<string, unknown>)[dataKey]) || 0;
 }
@@ -57,22 +44,17 @@ export function LineChart({
   formatTickLabel,
   series,
 }: {
-  /** 覆盖层（slider 语义）的无障碍名，调用方传本地化文案。 */
   ariaLabel: string;
   className?: string;
   data: readonly LineChartPoint[];
-  /** 表视图日期列头（本地化）。 */
   dateLabel: string;
-  /** x 轴刻度文案（默认原样显示 date）。 */
   formatTickLabel?: (value: string) => string;
   series: readonly LineChartSeries[];
 }) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = React.useState(0);
-  // null = 未激活（无准星/气泡）；数字 = 当前命中的数据下标。
   const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
 
-  // 无 SSR 依赖：jsdom 下 ResizeObserver 缺失时保持 width=0，跳过绘图层。
   React.useEffect(() => {
     const element = containerRef.current;
     if (!element || typeof ResizeObserver === "undefined") {
@@ -118,7 +100,6 @@ export function LineChart({
       };
     });
 
-    // x 轴刻度：目标 3-7 个、间距均匀；末点必现，且与前一刻度距离不足时并入末点。
     const targetTicks = clamp(Math.round(innerWidth / 110), 3, 7);
     const stride = Math.max(1, Math.ceil((data.length - 1) / (targetTicks - 1)));
     const tickIndexes: number[] = [];
@@ -185,7 +166,6 @@ export function LineChart({
   const active = activeIndex !== null && plot ? data[pointIndex] : null;
   const activeX = plot ? plot.xAt(pointIndex) : 0;
   const tooltipLeft = plot ? clamp(activeX, TOOLTIP_HALF_WIDTH, width - TOOLTIP_HALF_WIDTH) : 0;
-  // 气泡纵向锚点：默认放在激活点上方，顶部放不下时翻到下方。
   const anchorYs = plot ? plot.lines.map((l) => l.points[pointIndex]?.y ?? 0) : [];
   const anchorAbove = anchorYs.length > 0 ? Math.min(...anchorYs) : 0;
   const anchorBelow = anchorYs.length > 0 ? Math.max(...anchorYs) : 0;
@@ -194,7 +174,6 @@ export function LineChart({
   return (
     <div ref={containerRef} data-slot="line-chart" className={cn("relative w-full", className)}>
       <style>{paletteStyle}</style>
-      {/* 图例：恒显（≥2 序列时颜色不是唯一识别通道）。 */}
       <div className="mb-2 flex items-center gap-4 text-xs">
         {series.map((item, slot) => (
           <span className="flex items-center gap-1.5" key={item.dataKey}>
@@ -208,7 +187,6 @@ export function LineChart({
         ))}
       </div>
 
-      {/* 数据表：图形的无障碍孪生（sr-only），读数/键盘之外的兜底。 */}
       <table className="sr-only">
         <caption>{ariaLabel}</caption>
         <thead>
@@ -236,7 +214,6 @@ export function LineChart({
       <div className="relative" style={{ height: CHART_HEIGHT }}>
         {plot ? (
           <svg aria-hidden="true" height={CHART_HEIGHT} width={width}>
-            {/* 横向网格：发丝线、实线、退居其后；y 刻度取整洁步长。 */}
             {plot.ticks.map((tick) => (
               <g key={tick}>
                 <line
@@ -271,7 +248,6 @@ export function LineChart({
                   : (data[index]?.date ?? "")}
               </text>
             ))}
-            {/* 十字准星：读者瞄准日期而非 2px 的线。 */}
             {active && (
               <line
                 stroke="var(--muted-foreground)"
@@ -292,7 +268,6 @@ export function LineChart({
                   strokeWidth={2}
                   stroke={line.color}
                 />
-                {/* 线端点标 + 2px 表面环：只标末点，避免逐点数值噪声。 */}
                 <circle
                   cx={line.points[line.points.length - 1]?.x ?? 0}
                   cy={line.points[line.points.length - 1]?.y ?? 0}
@@ -318,7 +293,6 @@ export function LineChart({
           <div aria-hidden="true" style={{ height: CHART_HEIGHT }} />
         )}
 
-        {/* 交互覆盖层：slider 语义，指针与键盘共用同一读数通道。 */}
         <div
           aria-label={ariaLabel}
           aria-orientation="horizontal"
@@ -354,7 +328,6 @@ export function LineChart({
         />
 
         {active ? (
-          // 视觉气泡：读数以 slider 的 aria-valuetext 为准，这里不进无障碍树。
           <div
             aria-hidden="true"
             className={cn(

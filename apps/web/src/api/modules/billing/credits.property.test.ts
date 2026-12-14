@@ -110,8 +110,6 @@ describe("credits property invariants", () => {
         const idx = Math.floor(rng() * activeConsumes.length);
         const target = activeConsumes.splice(idx, 1)[0]!;
         await revoke({ consumeCreditId: target.id });
-        // Idempotent second revoke must not alter expected balance.
-        // 幂等二次回滚不得改变账本余额。
         await revoke({ consumeCreditId: target.id });
         expectedBalance += target.amount;
       }

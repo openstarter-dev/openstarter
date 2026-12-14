@@ -1,6 +1,3 @@
-// Support ticket and reply message tables.
-// 客服工单（ticket）与回复消息（ticket_message）数据表定义。
-
 import { index, integer, text } from "drizzle-orm/sqlite-core";
 
 import { user } from "./auth";

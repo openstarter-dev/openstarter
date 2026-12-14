@@ -61,8 +61,6 @@ export function verifyRevenueCatWebhook(params: {
   if (!timestamp || !digest) {
     return false;
   }
-  // Enforce strict digit-only timestamps and 64-char hex HMAC digests before parsing.
-  // 解析前严格校验纯数字时间戳与 64 位十六进制摘要，防止前缀截断绕过。
   if (!/^\d+$/.test(timestamp) || !/^[0-9a-f]{64}$/i.test(digest)) {
     return false;
   }

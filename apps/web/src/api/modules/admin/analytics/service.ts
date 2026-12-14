@@ -21,8 +21,6 @@ function toConsumedTotal(total: unknown): number {
 
 export async function getAdminMetrics(): Promise<AdminMetrics> {
   const database = db();
-  // Collapse 4 independent table queries into 1 scalar-subquery round-trip on D1.
-  // 将 4 次独立表统计合并为单条标量子查询，把 D1 往返从 4 RTT 降为 1 RTT。
   const [row] = await database
     .select({
       userCount: sql<number>`(select count(*) from ${user})`,

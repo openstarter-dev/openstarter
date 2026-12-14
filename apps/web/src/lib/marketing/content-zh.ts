@@ -1,6 +1,3 @@
-// Chinese marketing copy bundle.
-// 营销落地页中文文案配置。
-
 import { Blocks, CreditCard, FileCode2, Globe, ShieldCheck, Zap } from "@/lib/icons";
 
 import type { MarketingLocaleBundle } from "./types";

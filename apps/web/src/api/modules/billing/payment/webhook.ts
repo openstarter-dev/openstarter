@@ -117,8 +117,6 @@ export async function handleCheckoutSuccess(
     return;
   }
 
-  // Atomically claim the order before writing subscription/credits to guard against concurrent retries.
-  // 先用条件更新原子抢占订单处理权，避免并发 Webhook 重复执行履约逻辑。
   const [won] = await database
     .update(order)
     .set({ status: OrderStatus.PAID })
@@ -138,8 +136,6 @@ export async function handleCheckoutSuccess(
     const { paymentInfo, subscriptionInfo } = session;
     const statements: BatchItem<"sqlite">[] = [];
 
-    // Use deterministic idempotency keys and submit subscription + credit + order update in one atomic D1 batch.
-    // 使用确定性幂等键，并将订阅创建、积分发放与订单回写合并为单次 D1 db.batch() 原子提交。
     let subscriptionNo: string | undefined;
     if (subscriptionInfo && session.subscriptionId) {
       subscriptionNo = `sub:${existingOrder.orderNo}`;
@@ -233,8 +229,6 @@ export async function handleCheckoutSuccess(
       await database.batch([firstStmt, ...restStmts]);
     }
 
-    // Evict cached plan immediately so newly subscribed users gain member access without waiting 30s.
-    // 立即失效套餐内存缓存，避免新开通会员在 30s 内被误判无权限。
     invalidateUserPlan(existingOrder.userId);
 
     await recordCommission(database, {
@@ -344,8 +338,6 @@ export async function handleSubscriptionRenewal(
     paymentUserName: paymentInfo?.paymentUserName ?? null,
     paymentUserId: paymentInfo?.paymentUserId ?? null,
   };
-  // Rely on partial unique index uq_order_transaction_provider to atomically deduplicate concurrent renewal webhooks.
-  // 借助部分唯一索引 uq_order_transaction_provider 原子去重，防止并发续费 Webhook 重复建单与发双倍积分。
   const inserted = await db()
     .insert(order)
     .values(renewalOrder)

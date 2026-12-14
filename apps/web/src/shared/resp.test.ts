@@ -1,6 +1,3 @@
-// Unit tests for shared JSON API envelope helpers consumed across all platforms.
-// 全端共享响应信封封装（respData / respOk / respErr / respPage）单元测试。
-
 import { describe, expect, it } from "vitest";
 
 import { RespCode, respData, respErr, respOk, respPage } from "./resp";

@@ -123,8 +123,6 @@ describe("webhook and payment security property invariants", () => {
     const [paidOrder] = await database.select().from(order).where(eq(order.orderNo, orderNo));
     expect(paidOrder?.status).toBe(OrderStatus.PAID);
 
-    // Concurrent renewal replay with identical transactionId creates at most 1 renewal order & 1 credit grant.
-    // 同一交易号的并发续费 Webhook 重放最多创建 1 条续费订单和 1 笔续费积分。
     const renewalEvent = {
       eventResult: null,
       eventType: PaymentEventType.PAYMENT_SUCCESS,
@@ -163,8 +161,6 @@ describe("webhook and payment security property invariants", () => {
     const validSig = signRevenueCat(secret, String(nowSec), body);
     expect(verifyRevenueCatWebhook({ rawBody: body, secret, signature: validSig })).toBe(true);
 
-    // Trailing non-digit characters in timestamp or non-hex suffix in v1 must fail.
-    // 时间戳尾部混入非数字或签名尾部混入非十六进制字符时必须拒绝。
     const badTs = signRevenueCat(secret, `${nowSec}junk`, body);
     expect(verifyRevenueCatWebhook({ rawBody: body, secret, signature: badTs })).toBe(false);
     expect(verifyRevenueCatWebhook({ rawBody: body, secret, signature: `${validSig}zz` })).toBe(

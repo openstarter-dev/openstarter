@@ -1,6 +1,3 @@
-// Idempotent local D1 database seed script (`pnpm db:seed`).
-// 本地 D1 数据库幂等初始化种子脚本（`pnpm db:seed`），创建默认管理员账号与示例博客数据。
-
 import { execFileSync } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

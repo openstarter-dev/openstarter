@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { generateRandomCode, getSnowId, getUniSeq, getUuid } from "./id";
 
-// Deterministic xorshift32 PRNG for repeatable property tests without external dependencies.
-// 确定性 xorshift32 伪随机数生成器，用于零外部依赖的可重复属性测试。
 function createRng(seed: number): () => number {
   let state = seed >>> 0 || 1;
   return () => {

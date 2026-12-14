@@ -38,8 +38,6 @@ export const FAQ_ENTRIES: FaqEntry[] = [
   },
 ];
 
-// Localized FAQ copy for EN/ZH landing pages.
-// 中英文常见问题文案与条目。
 export function getLocalizedFaqCopy(locale: MarketingLocale) {
   if (locale === "zh") {
     return {

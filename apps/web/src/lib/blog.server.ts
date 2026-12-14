@@ -1,5 +1,3 @@
-// Server-only blog data loader backed by in-process API RPC and short TTL cache.
-// 纯服务端博客数据加载器，通过进程内 API RPC 与短时 TTL 缓存获取数据。
 import "@tanstack/react-start/server-only";
 
 import { createInternalRpc } from "@/api/internal";
@@ -15,8 +13,6 @@ export interface BlogListQueryInput {
   pageSize?: number;
 }
 
-// Convert validated blog list options into string query parameters.
-// 将校验后的博客列表参数转换为字符串查询对象。
 function buildListQuery(input: BlogListQueryInput): {
   category?: string;
   page?: string;
@@ -35,8 +31,6 @@ function buildListQuery(input: BlogListQueryInput): {
   return query;
 }
 
-// Fetch paginated blog list via in-process Hono RPC.
-// 通过进程内 Hono RPC 拉取分页博客列表。
 async function fetchBlogList(input: BlogListQueryInput) {
   const rpc = createInternalRpc(INTERNAL_RPC_BASE);
   const res = await rpc.api.blog.$get({ query: buildListQuery(input) });
@@ -51,8 +45,6 @@ async function fetchBlogList(input: BlogListQueryInput) {
   return { items: payload.items, total: payload.total };
 }
 
-// Fetch single blog post by slug via in-process Hono RPC.
-// 通过进程内 Hono RPC 按 slug 拉取单篇博客详情。
 async function fetchBlogPost(slug: string) {
   const rpc = createInternalRpc(INTERNAL_RPC_BASE);
   const res = await rpc.api.blog[":slug"].$get({ param: { slug } });
@@ -78,15 +70,11 @@ const blogPostCache = createTtlCache<Awaited<ReturnType<typeof fetchBlogPost>>>(
   ttlMs: BLOG_CACHE_TTL_MS,
 });
 
-// Return cached blog list for the given query parameters.
-// 按查询参数返回带缓存的博客列表。
 export function fetchBlogListCached(input: BlogListQueryInput) {
   const cacheKey = JSON.stringify([input.category ?? null, input.page ?? 1, input.pageSize ?? 12]);
   return blogListCache.wrap(cacheKey, () => fetchBlogList(input));
 }
 
-// Return cached blog post for the given slug.
-// 按 slug 返回带缓存的单篇博客。
 export function fetchBlogPostCached(slug: string) {
   return blogPostCache.wrap(slug, () => fetchBlogPost(slug));
 }

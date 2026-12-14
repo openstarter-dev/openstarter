@@ -32,8 +32,6 @@ const IMAGE_EXTENSIONS: Record<string, string> = {
 
 const DEFAULT_EXTENSION = "bin";
 
-// Verify binary file signature against declared MIME type to block spoofed uploads.
-// 校验二进制魔数与声明的 MIME 类型是否一致，阻止伪造类型上传（含脚本/XSS 载荷）。
 function hasBytesAt(body: Uint8Array, offset: number, expected: readonly number[]): boolean {
   if (body.length < offset + expected.length) {
     return false;
@@ -41,8 +39,6 @@ function hasBytesAt(body: Uint8Array, offset: number, expected: readonly number[
   return expected.every((byte, idx) => body[offset + idx] === byte);
 }
 
-// Match common raster image magic headers (JPEG, PNG, GIF, WebP, ISO-BMFF AVIF/HEIC/HEIF).
-// 匹配常见位图格式魔数头（JPEG、PNG、GIF、WebP 及 ISO-BMFF 容器类 AVIF/HEIC/HEIF）。
 export function matchesImageMagicBytes(body: Uint8Array, contentType: string): boolean {
   const mime = contentType.toLowerCase();
   if (mime === "image/jpeg" || mime === "image/jpg") {
@@ -63,8 +59,6 @@ export function matchesImageMagicBytes(body: Uint8Array, contentType: string): b
     );
   }
   if (mime === "image/avif" || mime === "image/heic" || mime === "image/heif") {
-    // ISO-BMFF container starts with 4-byte box size followed by "ftyp".
-    // ISO-BMFF 容器前 4 字节为盒长度，第 4-7 字节固定为 "ftyp"。
     return hasBytesAt(body, 4, [0x66, 0x74, 0x79, 0x70]);
   }
   return false;

@@ -1,6 +1,3 @@
-// Interactive product architecture preview displayed below the hero CTAs.
-// Hero 下方的交互式架构预览面板（支持切换 Tab 与一键复制启动命令）。
-
 import { Badge } from "@/components/ui/badge";
 import { Check, Copy, Terminal } from "@/lib/icons";
 import type { HeroCopy, HeroPreviewTabId } from "@/lib/marketing/content";
@@ -88,8 +85,6 @@ function PlatformsPanel({ copy }: { copy: HeroCopy }) {
   );
 }
 
-// Strategy lookup map to render active preview tab with flat control flow.
-// 使用策略映射表按激活 Tab 渲染面板内容，保持低圈复杂度。
 const PREVIEW_RENDERERS: Record<HeroPreviewTabId, (copy: HeroCopy) => ReactNode> = {
   rpc: (copy) => <RpcPanel copy={copy} />,
   auth: (copy) => <AuthBillingPanel copy={copy} />,
@@ -115,7 +110,6 @@ export function HeroPreview({ copy }: { copy: HeroCopy }) {
   return (
     <div className="mt-10 w-full rounded-2xl border border-border/70 bg-gradient-to-b from-muted/50 via-muted/20 to-background p-2 shadow-lg dark:shadow-[0_0_40px_-15px_rgba(255,255,255,0.12)]">
       <div className="overflow-hidden rounded-xl border border-border/60 bg-card text-card-foreground">
-        {/* Simulated window chrome / 仿真终端窗口顶栏 */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-muted/30 px-4 py-2.5">
           <div className="flex items-center gap-2">
             <span className="flex items-center gap-1.5" aria-hidden="true">
@@ -143,7 +137,6 @@ export function HeroPreview({ copy }: { copy: HeroCopy }) {
           </button>
         </div>
 
-        {/* Interactive architecture tabs / 可切换架构预览标签 */}
         <div className="flex flex-wrap items-center gap-1.5 border-b border-border/60 px-4 py-2">
           {copy.previewTabs.map((tab) => {
             const isActive = tab.id === activeTab;

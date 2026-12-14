@@ -131,8 +131,6 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
   );
   const dayBucket = sql<string>`date(${credit.createdAt} / 1000, 'unixepoch')`;
 
-  // Aggregate daily credit totals in SQLite and execute all 3 queries in one D1 batch.
-  // 在 SQLite 中按日聚合 30 天积分流水，并通过单次 D1 batch() 并行返回全部仪表盘数据。
   const [trendRows, orderGroups, apikeyRows] = await database.batch([
     database
       .select({

@@ -117,8 +117,6 @@ async function redeemWithSqliteBatch(params: {
   const database = db();
   const redemptionId = getUuid();
   const trialEndsAt = new Date(params.now.getTime() + params.row.trialDays * MS_PER_DAY);
-  // Atomically claim one usage slot FIRST via conditional UPDATE; only insert user_invite if claimed.
-  // 先通过条件 UPDATE 原子抢占邀请码使用名额，抢占成功后才插入 user_invite，彻底消除并发超卖。
   const [claimed] = await database
     .update(inviteCode)
     .set({ usedCount: sql`${inviteCode.usedCount} + 1` })
@@ -164,8 +162,6 @@ async function redeemWithSqliteBatch(params: {
       return { ok: true, trialEndsAt: inserted.trialEndsAt };
     }
 
-    // Same user raced with themselves: release the extra claimed slot and return existing redemption.
-    // 同一用户并发重复兑换：释放多余抢占名额并返回已有兑换记录。
     await database
       .update(inviteCode)
       .set({ usedCount: sql`max(0, ${inviteCode.usedCount} - 1)` })
@@ -273,8 +269,6 @@ export async function getUserPlan(userId: string): Promise<UserPlanResult> {
   return planCache.wrap(userId, () => computeUserPlan(userId));
 }
 
-// Evict a user's cached plan immediately after billing or invite-code state changes.
-// 在订阅变更或兑换邀请码后主动失效该用户的套餐内存缓存，避免 30s 权限延迟。
 export function invalidateUserPlan(userId: string): void {
   planCache.delete(userId);
 }

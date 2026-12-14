@@ -10,8 +10,6 @@ import { getHeaderCopy, resolveMarketingLocale } from "@/lib/marketing/content";
 import { Link } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 
-// Auth action buttons in the marketing navbar (reflects live session state).
-// 营销导航栏右侧认证操作区，根据当前会话状态展示控制台或登录/注册入口。
 function AuthCta({
   dashboardLabel,
   signInLabel,
@@ -53,8 +51,6 @@ function AuthCta({
   );
 }
 
-// Sticky translucent header shared across marketing, blog, and legal pages.
-// 营销站与博客/协议页面复用的毛玻璃吸顶导航栏。
 export function MarketingHeader() {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);

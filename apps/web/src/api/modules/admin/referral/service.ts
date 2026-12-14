@@ -23,8 +23,6 @@ export async function settleCommission(params: {
   const deterministicTxNo = `commission-settle:${commissionId}`;
   const database = db();
 
-  // Persist deterministic transactionNo and optional note on atomic claim to prevent double grants.
-  // 在原子抢占时同步写入确定性 transactionNo 与可选 note，消除第 3 次回写导致的重复发分风险。
   const [claimed] = await database
     .update(commission)
     .set({

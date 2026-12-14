@@ -1,6 +1,3 @@
-// Bilingual structured copy resolver for marketing landing pages.
-// 营销落地页双语结构化文案解析器（基于 @/i18n/runtime 即时切换 EN/中文）。
-
 import { getLocale } from "@/i18n/runtime";
 import { Layers } from "@/lib/icons";
 
@@ -22,10 +19,6 @@ const COPY_BY_LOCALE: Record<MarketingLocale, MarketingLocaleBundle> = {
   zh: ZH_MARKETING_BUNDLE,
 };
 
-/**
- * Resolve current marketing locale from Paraglide runtime (`zh` or `en`).
- * 从 Paraglide 运行时读取当前语言环境，仅回落到受支持的双语标识。
- */
 export function resolveMarketingLocale(): MarketingLocale {
   return getLocale() === "zh" ? "zh" : "en";
 }

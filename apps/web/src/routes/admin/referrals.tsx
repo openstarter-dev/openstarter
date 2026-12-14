@@ -1,6 +1,3 @@
-// Admin referral and commission management page: config summary, settle/void actions, and relations.
-// 管理后台推广返佣管理页：展示返佣规则配置，支持结算/作废待处理佣金与查看邀请关系列表。
-
 import { DataTable, type DataColumn } from "@/components/admin/data-table";
 import { AdminHeader, Pagination, StatusText } from "@/components/admin/list";
 import { Badge } from "@/components/ui/badge";

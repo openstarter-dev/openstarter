@@ -61,8 +61,6 @@ describe("ttl-cache property invariants", () => {
     expect(calls).toBe(1);
     expect(new Set(results)).toEqual(new Set(["fresh-value"]));
 
-    // A rejected loader must not poison subsequent callers.
-    // loader 抛错不得污染缓存，后续调用必须能重新发起加载。
     let failOnce = true;
     await expect(
       cache.wrap("flaky", async () => {

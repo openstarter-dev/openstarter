@@ -42,7 +42,6 @@ function RootDocument() {
         <HeadContent />
       </head>
       <body>
-        {/* 键盘用户跳过页头导航直达主内容。 */}
         <a
           className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:px-4 focus:py-2"
           href="#main"

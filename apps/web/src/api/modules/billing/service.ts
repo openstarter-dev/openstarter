@@ -132,8 +132,6 @@ export async function processPaymentWebhook(
   try {
     await handlePaymentEvent(event, providerName);
   } catch (error) {
-    // Return 500 on transient processing errors so payment providers schedule automatic retries.
-    // 事件处理出现瞬时内部异常时返回 500，确保支付渠道正常触发自动重试而非误判鉴权失败。
     logger.error(
       `[webhook] event handling failed: ${providerName} - ${
         error instanceof Error ? error.message : String(error)

@@ -53,15 +53,11 @@ export type CreateSubscriptionParams = {
   paymentProductId?: string;
   paymentUserId?: string;
 
-  // When true, ignore conflicts on subscriptionNo for idempotent webhook retries.
-  // 为 true 时按 subscriptionNo 忽略冲突，防止 Webhook 重试产生重复订阅。
   idempotent?: boolean;
 
   tx?: BillingTransaction;
 };
 
-// Build a normalized subscription row reusable by both single inserts and db.batch().
-// 构造标准化的订阅记录，供单条写入与 db.batch() 原子批处理复用。
 export function buildSubscriptionRecord(params: CreateSubscriptionParams): NewSubscription {
   return {
     id: getUuid(),
@@ -153,8 +149,6 @@ export async function updateBySubscriptionNo(
   subscriptionNo: string,
   data: UpdateSubscription,
 ): Promise<Subscription | undefined> {
-  // Use RETURNING to avoid a second D1 round-trip after updating.
-  // 使用 RETURNING 省去更新后的第二次 D1 回查。
   const [updated] = await db()
     .update(subscription)
     .set(data)
@@ -192,8 +186,6 @@ export type RenewSubscriptionParams = {
   userEmail?: string;
   creditsAmount?: number | null;
   creditsValidDays?: number | null;
-  // Deterministic idempotency key for renewal credits to avoid duplicate grants on retry.
-  // 续费积分的确定性幂等流水号，防止 Webhook 重试重复发放积分。
   creditTransactionNo?: string;
 };
 

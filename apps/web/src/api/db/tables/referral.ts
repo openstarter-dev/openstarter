@@ -1,6 +1,3 @@
-// Referral codes, attribution relations, and commission settlement tables.
-// 推广邀请码（referral）、归因关系（referral_relation）与返佣结算（commission）数据表定义。
-
 import { index, integer, text } from "drizzle-orm/sqlite-core";
 
 import { user } from "./auth";

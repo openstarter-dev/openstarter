@@ -2,8 +2,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getFeaturesCopy, resolveMarketingLocale } from "@/lib/marketing/content";
 
-// Six-card feature matrix highlighting full-stack capabilities.
-// 六格核心能力矩阵，展示从认证、支付到边缘部署的完整开箱能力。
 export function Features() {
   const locale = resolveMarketingLocale();
   const copy = getFeaturesCopy(locale);

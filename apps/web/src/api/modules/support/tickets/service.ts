@@ -97,8 +97,6 @@ export function sanitizeAttachments(input: unknown): string[] | null {
     if (!(url.startsWith("/") || HTTP_URL_PATTERN.test(url))) {
       return null;
     }
-    // Block protocol-relative URLs (//evil.com, /\evil.com) and malformed http(s) URLs.
-    // 拦截协议相对路径与畸形 http(s) URL，防止开放重定向或 XSS 载荷注入。
     if (url.startsWith("//") || url.startsWith("/\\")) {
       return null;
     }
@@ -164,8 +162,6 @@ export async function getTicketMessages(ticketId: string): Promise<TicketMessage
   }));
 }
 
-// Fetch only the newest admin reply per ticket via SQLite ROW_NUMBER() window function.
-// 使用 SQLite 窗口函数仅查询每张工单最新 1 条管理员回复，避免拉取全部历史消息正文。
 async function getLatestAdminReplies(ticketIds: string[]): Promise<Map<string, string>> {
   const latest = new Map<string, string>();
   if (ticketIds.length === 0) {
@@ -201,8 +197,6 @@ async function getLatestAdminReplies(ticketIds: string[]): Promise<Map<string, s
   return latest;
 }
 
-// Create ticket and its opening message atomically in one D1 db.batch() call.
-// 通过单次 D1 db.batch() 原子创建工单及其首条消息，消除部分写入与多余回查 RTT。
 export async function createTicket(params: CreateTicketParams): Promise<Ticket> {
   const ticketId = getUuid();
   const now = new Date();
@@ -232,8 +226,6 @@ export async function createTicket(params: CreateTicketParams): Promise<Ticket> 
   return createdTicket;
 }
 
-// Append a reply message and update ticket status atomically in one D1 db.batch() call.
-// 通过单次 D1 db.batch() 原子写入工单回复并更新工单状态与时间戳。
 export async function addMessage(params: AddMessageParams): Promise<TicketMessage> {
   const messageId = getUuid();
   const now = new Date();
@@ -264,8 +256,6 @@ export async function updateTicketStatus(
   id: string,
   status: TicketStatus,
 ): Promise<Ticket | undefined> {
-  // Use RETURNING to avoid a second D1 round-trip after updating status.
-  // 使用 RETURNING 省去状态更新后的第二次 D1 回查。
   const [updated] = await db()
     .update(ticket)
     .set({ status, updatedAt: new Date() })
@@ -290,8 +280,6 @@ export async function listUserTickets(
   const where = and(...conditions);
 
   const database = db();
-  // Run count and page query in parallel to cut one D1 round-trip.
-  // 并行执行总数统计与分页列表查询，减少一次 D1 往返延迟。
   const [[totalRow], rows] = await Promise.all([
     database.select({ value: count() }).from(ticket).where(where),
     database

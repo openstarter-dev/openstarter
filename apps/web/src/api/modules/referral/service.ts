@@ -14,10 +14,6 @@ export type BindReferralError = (typeof BindReferralError)[keyof typeof BindRefe
 const REFERRAL_CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const REFERRAL_CODE_LENGTH = 8;
 
-/**
- * Generate an 8-character CSPRNG referral code from the shared unambiguous alphabet.
- * 使用加密安全随机数与无歧义字母表生成 8 位推荐码。
- */
 export function generateReferralCode(): string {
   return generateRandomCode(REFERRAL_CODE_ALPHABET, REFERRAL_CODE_LENGTH);
 }
@@ -48,8 +44,6 @@ export async function bindReferral(params: {
     .limit(1);
   if (myRelation) return { error: BindReferralError.ALREADY_REFERRED, ok: false };
 
-  // Enforce strict 1-level referral depth in both directions (no upstream referrer, no downstream referees).
-  // 双向校验单层推荐不变量：推荐人不能已有上级，且当前用户也不能已有下级（防止逆向构造二级链路）。
   const [chainConflict] = await database
     .select({ id: referralRelation.id })
     .from(referralRelation)
@@ -60,8 +54,6 @@ export async function bindReferral(params: {
   if (chainConflict) return { error: BindReferralError.NO_SECOND_LEVEL, ok: false };
 
   const relationId = getUuid();
-  // Atomically guard against concurrent cycle/2-level races using SQLite conditional INSERT.
-  // 使用 SQLite 条件 INSERT 原子拦截并发互绑成环或二级推荐竞态。
   await database.run(sql`
     insert or ignore into ${referralRelation} (id, referrer_id, referred_user_id, code)
     select
@@ -107,8 +99,6 @@ export async function getMyReferralStats(userId: string): Promise<{
   totalCredits: number;
 }> {
   const database = db();
-  // Aggregate counts and credit sums inside SQLite in a single D1 batch round-trip.
-  // 在 SQLite 侧直接聚合人数与分状态积分并在单次 D1 batch 中返回，避免全行拉取进内存。
   const [[countRow], [creditRow]] = await database.batch([
     database
       .select({ value: count() })

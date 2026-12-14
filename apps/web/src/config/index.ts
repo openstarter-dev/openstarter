@@ -1,6 +1,3 @@
-// Web application global configuration resolved from Web environment variables.
-// Web 应用全局配置管理模块，统一从 Web 端环境变量读取并校验配置。
-
 import { BRAND_NAME } from "@/lib/branding";
 import { DEFAULT_APP_URL } from "@/shared/constants";
 
@@ -60,7 +57,6 @@ export interface WebSupportConfig {
   tawk: WebTawkConfig;
 }
 
-// TanStack Router `head().scripts` 单项：`src` → 外部脚本；`children` → 内联内容。
 export interface HeadScript {
   async?: boolean;
   children?: string;
@@ -80,8 +76,6 @@ export interface WebConfig {
   support: WebSupportConfig;
 }
 
-// Prefer runtime env (workerd populates process.env with vars/secrets under
-// nodejs_compat; Node/Vitest work natively), then the Vite statically replaced value.
 function readRuntimeOverride(key: string): string | undefined {
   if (typeof process !== "undefined" && typeof process.env === "object") {
     const procValue = process.env[key];
@@ -93,8 +87,6 @@ function readRuntimeOverride(key: string): string | undefined {
   return undefined;
 }
 
-// Strictly allow safe widget identifiers so inline head script interpolation cannot break quotes/tags.
-// 严格白名单校验客服组件 ID，防止内联脚本插值导致 XSS 注入。
 const WIDGET_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const DEFAULT_TAWK_WIDGET_ID = "default";
 
@@ -104,8 +96,6 @@ interface SupportWidgetProvider {
 }
 
 function resolveEnv(runtimeKey: string, viteValue: string | undefined, fallback = ""): string {
-  // Prefer runtime Worker/Node/Vitest env when available, then Vite statically replaced value.
-  // 优先读取运行时环境变量（Worker/Node/Vitest），否则回退到 Vite 编译期静态注入值。
   const raw = readRuntimeOverride(runtimeKey) ?? viteValue;
   if (typeof raw !== "string") {
     return fallback;
@@ -135,8 +125,6 @@ export function isValidSupportWidgetId(id: string): boolean {
   return WIDGET_ID_PATTERN.test(id);
 }
 
-// Registry pattern to add/toggle support widgets cleanly.
-// 使用策略注册表管理客服脚本供应商，保持低圈复杂度并易于扩展。
 const SUPPORT_WIDGET_PROVIDERS: readonly SupportWidgetProvider[] = [
   {
     isConfigured: (support) =>
@@ -172,10 +160,6 @@ const SUPPORT_WIDGET_PROVIDERS: readonly SupportWidgetProvider[] = [
   },
 ];
 
-/**
- * Resolve Crisp and Tawk head scripts for TanStack Router `head().scripts`.
- * 构造 Crisp 与 Tawk 客服组件注入脚本描述，供根路由 `head().scripts` 使用。
- */
 export function buildSupportHeadScripts(support: WebSupportConfig | undefined): HeadScript[] {
   if (!support) {
     return [];
@@ -185,10 +169,6 @@ export function buildSupportHeadScripts(support: WebSupportConfig | undefined): 
   );
 }
 
-/**
- * Read Web global configuration from static Vite env and SSR/Worker runtime env.
- * 读取 Web 端全局配置（认证展示开关、客服组件及基础品牌信息）。
- */
 export function getWebConfig(): WebConfig {
   const emailVerificationRaw =
     resolveEnv(

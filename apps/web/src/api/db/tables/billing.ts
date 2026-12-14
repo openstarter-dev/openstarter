@@ -1,6 +1,3 @@
-// Billing order, subscription, and FIFO credit ledger tables.
-// 订单（order）、订阅（subscription）与 FIFO 积分账本（credit）数据表定义。
-
 import { sql } from "drizzle-orm";
 import { index, integer, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
@@ -59,13 +56,9 @@ export const order = table(
   },
   (t) => [
     index("idx_order_user_status_payment_type").on(t.userId, t.status, t.paymentType),
-    // Partial unique index prevents duplicate renewal/webhook orders per provider transaction.
-    // 部分唯一索引防止同一支付渠道交易号并发重放时产生重复订单。
     uniqueIndex("uq_order_transaction_provider")
       .on(t.transactionId, t.paymentProvider)
       .where(sql`${t.transactionId} is not null`),
-    // Index paymentSessionId used by webhook order lookup.
-    // 为 Webhook 订单匹配查询的 payment_session_id 字段建立索引。
     index("idx_order_payment_session_id").on(t.paymentSessionId),
     index("idx_order_created_at").on(t.createdAt),
   ],

@@ -1,6 +1,3 @@
-// Type definitions for marketing landing page copy and layout data.
-// 营销落地页文案与区块数据结构类型定义。
-
 import type { LucideIcon } from "@/lib/icons";
 
 export type MarketingLocale = "en" | "zh";

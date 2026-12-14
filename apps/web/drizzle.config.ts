@@ -1,5 +1,3 @@
-// Production Drizzle Kit configuration targeting Cloudflare D1 via d1-http.
-// 生产环境 Drizzle Kit 配置：通过 d1-http 驱动直连云端 Cloudflare D1。
 import { defineConfig } from "drizzle-kit";
 
 function requireEnv(name: string): string {

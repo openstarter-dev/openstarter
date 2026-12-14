@@ -1,6 +1,3 @@
-// Admin CMS posts management page: filter, create, edit, and delete blog articles.
-// 管理后台文章管理页：支持状态筛选、新建、编辑与删除博客文章。
-
 import { DataTable, type DataColumn } from "@/components/admin/data-table";
 import { AdminHeader, Pagination, StatusText } from "@/components/admin/list";
 import { Badge } from "@/components/ui/badge";

@@ -1,6 +1,3 @@
-// Unit tests for auth environment parsing and production secret guardrails.
-// 服务端认证环境变量解析与生产环境占位密钥防呆单测。
-
 import { describe, expect, it, vi } from "vitest";
 
 vi.hoisted(() => {

@@ -1,6 +1,3 @@
-// Bottom conversion banner above the marketing footer.
-// 位于页脚上方的收口行动号召区块，引导未登录访客或已登录用户进入下一步。
-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";

@@ -1,5 +1,3 @@
-// Unit tests for image upload MIME allowlist and magic-byte validation.
-// 图片上传安全单元测试：验证 SVG 拦截与二进制魔数校验。
 import { describe, expect, it } from "vitest";
 
 import { isAllowedImageType, matchesImageMagicBytes } from "./service";

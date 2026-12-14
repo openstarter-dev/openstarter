@@ -49,8 +49,6 @@ export function createRequireAuth(dependencies: AuthDependencies) {
     Variables: { userId: string; session: Session | null };
   }>(async (c, next) => {
     const headers = c.req.raw.headers;
-    // Fast path: pure API-key requests without cookies skip the Better-Auth D1 session lookup.
-    // 快速路径：无 Cookie 的纯 API Key 请求跳过 Better-Auth 会话查询，减少 1 次无效 D1 往返。
     if (!hasCookieHeader(headers)) {
       const apiKeyUserId = await resolveApiKeyUserId(headers, dependencies.validateApiKey);
       if (apiKeyUserId) {

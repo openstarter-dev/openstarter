@@ -12,16 +12,10 @@ interface Entry<V> {
   value: V;
 }
 
-/**
- * In-process TTL cache with FIFO eviction (per isolate/instance, no cross-process sync).
- * 进程内 TTL 缓存（单 isolate/实例，不跨进程同步），FIFO 逐出。
- */
 export function createTtlCache<V>(options: { ttlMs: number; maxEntries?: number }): TtlCache<V> {
   const { ttlMs } = options;
   const maxEntries = Math.max(0, options.maxEntries ?? 128);
   const entries = new Map<string, Entry<V>>();
-  // Deduplicate concurrent cache misses (single-flight) and track invalidations to prevent stale writes.
-  // 并发缓存未命中单飞合并（防缓存击穿），并用失效版本号防止 delete/clear 后回写脏数据。
   const inFlight = new Map<string, Promise<V>>();
   let generation = 0;
 

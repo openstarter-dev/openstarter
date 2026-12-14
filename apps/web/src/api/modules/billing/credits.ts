@@ -57,8 +57,6 @@ export interface GrantCreditsParams {
   credits: number;
   description?: string;
   expiresAt?: Date | null;
-  // When true, ignore conflicts on transactionNo for idempotent webhook/retry grants.
-  // 为 true 时按 transactionNo 忽略冲突，保证 Webhook 重试发放积分幂等。
   idempotent?: boolean;
   orderNo?: string;
   scene?: string;
@@ -71,8 +69,6 @@ export interface GrantCreditsParams {
   userId: string;
 }
 
-// Build a normalized credit grant row reusable by both single inserts and db.batch().
-// 构造标准化的积分发放记录，供单条写入与 db.batch() 原子批处理共同复用。
 export function buildGrantRecord(params: GrantCreditsParams): NewCredit {
   if (!Number.isSafeInteger(params.credits) || params.credits <= 0) {
     throw new RangeError("credits must be a positive integer");
@@ -174,8 +170,6 @@ function refundStatements(
   database: BillingTransaction,
   items: ConsumedDetailItem[],
 ): BatchItem<"sqlite">[] {
-  // Clamp restored balance at original grant amount so remainingCredits never exceeds credits.
-  // 退还积分时以原始发放额度为上限钳制，确保 remainingCredits 始终满足 0 <= remaining <= credits。
   return items.map((item) =>
     database
       .update(credit)
@@ -219,8 +213,6 @@ async function consumeWithDatabase(
   params: ConsumeCreditsParams,
 ): Promise<ConsumeCreditsResult> {
   const { userId, credits: amount } = params;
-  // Reject zero, negative, fractional, or non-finite consume amounts before querying.
-  // 扣减前拦截非正整数与非有限值，防止绕过余额校验写入脏扣减流水。
   if (!Number.isSafeInteger(amount) || amount <= 0) {
     return { success: false };
   }
@@ -240,8 +232,6 @@ async function consumeWithDatabase(
   const plan = planConsumption(batches, amount);
   const consumedCredit = buildConsumeRecord(params, plan);
 
-  // Re-verify active status and expiration in the conditional UPDATE to close TOCTOU windows.
-  // 在条件扣减 UPDATE 中复验激活状态与过期时间，消除并发读写之间的 TOCTOU 窗口。
   const deductions: BatchItem<"sqlite">[] = plan.map((item) =>
     database
       .update(credit)

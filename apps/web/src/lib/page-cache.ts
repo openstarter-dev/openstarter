@@ -19,8 +19,6 @@ export function buildPageCacheControl(policy: PageCachePolicy): string {
   return `public, max-age=0, must-revalidate, s-maxage=${sMaxage}, stale-while-revalidate=${STALE_WHILE_REVALIDATE}`;
 }
 
-// Match Better-Auth session cookies (cookiePrefix = "openstarter").
-// 匹配 Better-Auth 会话 Cookie（cookiePrefix 为 "openstarter"），避免将登录态 HTML 写入公共边缘缓存。
 const AUTH_SESSION_COOKIE_PATTERN = /(?:^|;\s*)(?:__Secure-)?openstarter\.session_/i;
 
 export function hasAuthSessionCookie(headers?: Headers): boolean {

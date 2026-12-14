@@ -85,8 +85,6 @@ export const PRICING_TIERS: PricingTier[] = [
   },
 ];
 
-// Localized pricing section copy & tiers for EN/ZH switching.
-// 中英文定价区块文案与方案列表，复用同一 pro_monthly 结账配置确保后端一致性。
 export function getLocalizedPricingCopy(locale: MarketingLocale) {
   if (locale === "zh") {
     return {

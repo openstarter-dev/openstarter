@@ -1,6 +1,3 @@
-// Auth, RBAC organization, passkey, 2FA, API key, and invite-code tables.
-// 认证、会话、组织团队、通行密钥、双因素验证、API 密钥与邀请码数据表定义。
-
 import { index, integer, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import { sqliteNowMs, table } from "./common";
@@ -112,8 +109,6 @@ export const rateLimit = table(
     key: text("key").notNull().unique(),
     lastRequest: integer("last_request").notNull(),
   },
-  // Index lastRequest so periodic expired-row sweeps avoid full table scans.
-  // 为 last_request 建立索引，避免限流过期清理触发全表扫描。
   (t) => [index("idx_rate_limit_last_request").on(t.lastRequest)],
 );
 

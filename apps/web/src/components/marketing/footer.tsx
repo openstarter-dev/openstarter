@@ -8,8 +8,6 @@ function copyrightLabel(): string {
   return now > COPYRIGHT_YEAR_START ? `${COPYRIGHT_YEAR_START}-${now}` : `${now}`;
 }
 
-// Marketing footer shared across landing, pricing, blog, and legal pages.
-// 营销与博客/法律页面共享的四栏页脚组件。
 export function MarketingFooter() {
   const locale = resolveMarketingLocale();
   const copy = getFooterCopy(locale);

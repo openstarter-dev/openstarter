@@ -1,6 +1,3 @@
-// Server auth environment schema with production placeholder-secret guard.
-// 服务端认证环境变量校验模式，包含生产环境默认占位密钥防呆拦截。
-
 import * as z from "zod";
 
 import { NodeEnv } from "@/shared/constants";
@@ -44,10 +41,6 @@ const envSchema = z
 
 export type AuthEnv = z.infer<typeof envSchema>;
 
-/**
- * Parse and validate server auth environment variables.
- * 解析并校验服务端认证环境变量（生产环境会拦截占位密钥与弱密钥）。
- */
 export function parseAuthEnv(rawEnv: Record<string, unknown>): AuthEnv {
   return envSchema.parse(rawEnv);
 }

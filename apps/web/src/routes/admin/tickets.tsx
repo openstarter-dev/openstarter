@@ -1,6 +1,3 @@
-// Admin support ticket management page: status filter, message thread, reply, and close/reopen.
-// 管理后台客服工单管理页：支持状态筛选、查看完整消息流、管理员回复与关闭/重开工单。
-
 import { DataTable, type DataColumn } from "@/components/admin/data-table";
 import { AdminHeader, Pagination, StatusText } from "@/components/admin/list";
 import { Badge } from "@/components/ui/badge";

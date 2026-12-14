@@ -1,6 +1,3 @@
-// Compact tech stack strip and 3-step developer workflow showcase.
-// 精简技术栈徽章带与三步启动交付流程展示区。
-
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getStackCopy, resolveMarketingLocale } from "@/lib/marketing/content";

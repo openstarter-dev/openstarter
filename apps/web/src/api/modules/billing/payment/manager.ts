@@ -6,8 +6,6 @@ import type { PaymentProvider } from "./types";
 import { createWechatPayProvider } from "./wechat";
 
 export class PaymentManager {
-  // Store providers in a Map for O(1) lookup by name while preserving insertion order.
-  // 使用 Map 按名称 O(1) 索引支付渠道，同时保留注册顺序以维持默认渠道回退逻辑。
   private readonly providers = new Map<string, PaymentProvider>();
   private defaultProvider?: PaymentProvider;
 

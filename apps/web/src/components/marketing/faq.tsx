@@ -3,8 +3,6 @@ import { ChevronDown } from "@/lib/icons";
 import { resolveMarketingLocale } from "@/lib/marketing/content";
 import { getLocalizedFaqCopy } from "@/lib/marketing/faq";
 
-// Accordion FAQ section using native <details> with exclusive group behavior.
-// 基于原生 `<details>` 的常见问题手风琴区块，具备顺滑展开图标与焦点环提示。
 export function Faq() {
   const locale = resolveMarketingLocale();
   const copy = getLocalizedFaqCopy(locale);

@@ -1,5 +1,3 @@
-// Server-only SEO generators (sitemap, robots, llms.txt) backed by in-process API RPC.
-// 纯服务端 SEO 生成模块（sitemap、robots、llms.txt），通过进程内 API RPC 拉取文章数据。
 import "@tanstack/react-start/server-only";
 
 import { createInternalRpc } from "@/api/internal";

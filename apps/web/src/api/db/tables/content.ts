@@ -1,6 +1,3 @@
-// CMS taxonomy and post tables.
-// 内容管理分类（taxonomy）与文章（post）数据表定义。
-
 import { index, integer, text } from "drizzle-orm/sqlite-core";
 
 import { user } from "./auth";

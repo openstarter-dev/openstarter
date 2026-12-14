@@ -1,6 +1,3 @@
-// Admin invite-code management page: batch generation, copy, and deletion.
-// 管理后台邀请码管理页：支持批量生成、一键复制与删除操作。
-
 import { AdminHeader, StatusText } from "@/components/admin/list";
 import { DataTable, type DataColumn } from "@/components/admin/data-table";
 import { Badge } from "@/components/ui/badge";

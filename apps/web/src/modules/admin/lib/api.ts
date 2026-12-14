@@ -1,6 +1,3 @@
-// Admin console React Query & Mutation factories wired via Hono RPC.
-// 管理后台 React Query 与 Mutation 工厂，统一通过 Hono RPC 与后端对齐类型。
-
 import type { InferResponseType } from "@/api/client";
 import { keepPreviousData, mutationOptions, queryOptions } from "@tanstack/react-query";
 
