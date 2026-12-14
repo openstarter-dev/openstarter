@@ -44,4 +44,12 @@ const envSchema = z
 
 export type AuthEnv = z.infer<typeof envSchema>;
 
-export const env: AuthEnv = envSchema.parse(process.env);
+/**
+ * Parse and validate server auth environment variables.
+ * 解析并校验服务端认证环境变量（生产环境会拦截占位密钥与弱密钥）。
+ */
+export function parseAuthEnv(rawEnv: Record<string, unknown>): AuthEnv {
+  return envSchema.parse(rawEnv);
+}
+
+export const env: AuthEnv = parseAuthEnv(process.env);

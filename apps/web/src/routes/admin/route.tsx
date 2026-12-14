@@ -9,9 +9,13 @@ import { buildPageTitle } from "@/lib/page-head";
 type AdminPath =
   | "/admin"
   | "/admin/users"
+  | "/admin/invites"
   | "/admin/orders"
   | "/admin/subscriptions"
-  | "/admin/credits";
+  | "/admin/credits"
+  | "/admin/referrals"
+  | "/admin/posts"
+  | "/admin/tickets";
 
 interface AdminNavItem {
   label: () => string;
@@ -42,7 +46,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     group: () => m["admin.nav.access_control"](),
-    items: [{ label: () => m["admin.nav.users"](), to: "/admin/users" }],
+    items: [
+      { label: () => m["admin.nav.users"](), to: "/admin/users" },
+      { label: () => m["admin.nav.invite_codes"](), to: "/admin/invites" },
+    ],
   },
   {
     group: () => m["admin.nav.billing"](),
@@ -50,7 +57,16 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: () => m["admin.nav.orders"](), to: "/admin/orders" },
       { label: () => m["admin.nav.subscriptions"](), to: "/admin/subscriptions" },
       { label: () => m["admin.nav.credits"](), to: "/admin/credits" },
+      { label: () => m["common.nav.referral"](), to: "/admin/referrals" },
     ],
+  },
+  {
+    group: () => m["admin.nav.content"](),
+    items: [{ label: () => m["admin.nav.posts"](), to: "/admin/posts" }],
+  },
+  {
+    group: () => m["admin.nav.support"](),
+    items: [{ label: () => m["admin.nav.tickets"](), to: "/admin/tickets" }],
   },
 ];
 

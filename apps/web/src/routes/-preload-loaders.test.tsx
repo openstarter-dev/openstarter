@@ -11,8 +11,12 @@ import { Route as SessionsRoute } from "./_app/settings/sessions";
 import { Route as TicketsRoute } from "./_app/settings/tickets";
 import { Route as AdminIndexRoute } from "./admin/index";
 import { Route as AdminCreditsRoute } from "./admin/credits";
+import { Route as AdminInvitesRoute } from "./admin/invites";
 import { Route as AdminOrdersRoute } from "./admin/orders";
+import { Route as AdminPostsRoute } from "./admin/posts";
+import { Route as AdminReferralsRoute } from "./admin/referrals";
 import { Route as AdminSubscriptionsRoute } from "./admin/subscriptions";
+import { Route as AdminTicketsRoute } from "./admin/tickets";
 import { Route as AdminUsersRoute } from "./admin/users";
 
 const ROUTE_QUERY_KEYS: Record<
@@ -48,6 +52,10 @@ const ROUTE_QUERY_KEYS: Record<
     keys: [["admin", "users", 1, ""]],
     route: AdminUsersRoute,
   },
+  "/admin/invites": {
+    keys: [["admin", "invite-codes"]],
+    route: AdminInvitesRoute,
+  },
   "/admin/orders": { deps: { page: 1 }, keys: [["admin", "orders", 1]], route: AdminOrdersRoute },
   "/admin/subscriptions": {
     deps: { page: 1 },
@@ -58,6 +66,25 @@ const ROUTE_QUERY_KEYS: Record<
     deps: { page: 1 },
     keys: [["admin", "credits", 1]],
     route: AdminCreditsRoute,
+  },
+  "/admin/referrals": {
+    deps: { page: 1 },
+    keys: [
+      ["admin", "referral", "config"],
+      ["admin", "referral", "commissions", 1, "all"],
+      ["admin", "referral", "relations", 1],
+    ],
+    route: AdminReferralsRoute,
+  },
+  "/admin/posts": {
+    deps: { page: 1 },
+    keys: [["admin", "posts", 1, "all"]],
+    route: AdminPostsRoute,
+  },
+  "/admin/tickets": {
+    deps: { page: 1 },
+    keys: [["admin", "tickets", 1, "all"]],
+    route: AdminTicketsRoute,
   },
 };
 
