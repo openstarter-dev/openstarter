@@ -46,6 +46,7 @@ export default function SignUpForm({
     ...(magicLinkEnabled ? (["magic-link"] as const) : []),
     ...(emailOtpEnabled ? (["email-otp"] as const) : []),
   ];
+  const showModeTabs = signUpModes.length > 1;
   const [selectedMode, setSelectedMode] = useState<SignUpMode>("password");
   const [inviteCode, setInviteCode] = useState("");
   const activeMode = signUpModes.includes(selectedMode) ? selectedMode : signUpModes[0];
@@ -143,13 +144,15 @@ export default function SignUpForm({
           onValueChange={(value) => setSelectedMode(value as SignUpMode)}
           value={activeMode}
         >
-          <TabsList className="w-full">
-            {emailEnabled ? <TabsTrigger value="password">Password</TabsTrigger> : null}
-            {magicLinkEnabled ? <TabsTrigger value="magic-link">Magic link</TabsTrigger> : null}
-            {emailOtpEnabled ? <TabsTrigger value="email-otp">OTP</TabsTrigger> : null}
-          </TabsList>
+          {showModeTabs ? (
+            <TabsList className="w-full">
+              {emailEnabled ? <TabsTrigger value="password">Password</TabsTrigger> : null}
+              {magicLinkEnabled ? <TabsTrigger value="magic-link">Magic link</TabsTrigger> : null}
+              {emailOtpEnabled ? <TabsTrigger value="email-otp">OTP</TabsTrigger> : null}
+            </TabsList>
+          ) : null}
 
-          <TabsContent className="mt-4" value="password">
+          <TabsContent className={showModeTabs ? "mt-4" : undefined} value="password">
             <form
               className="space-y-4"
               onSubmit={(e) => {
@@ -241,7 +244,7 @@ export default function SignUpForm({
             </form>
           </TabsContent>
 
-          <TabsContent className="mt-4" value="magic-link">
+          <TabsContent className={showModeTabs ? "mt-4" : undefined} value="magic-link">
             <PasswordlessForm
               callbackURL={redirectTo}
               emailOtpEnabled={emailOtpEnabled}
@@ -251,7 +254,7 @@ export default function SignUpForm({
             />
           </TabsContent>
 
-          <TabsContent className="mt-4" value="email-otp">
+          <TabsContent className={showModeTabs ? "mt-4" : undefined} value="email-otp">
             <PasswordlessForm
               callbackURL={redirectTo}
               emailOtpEnabled={emailOtpEnabled}

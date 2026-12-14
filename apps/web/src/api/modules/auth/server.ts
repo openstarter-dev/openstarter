@@ -65,6 +65,7 @@ const appleEnabled =
   readBooleanEnv("APPLE_AUTH_ENABLED", hasAppleCredentials) && hasAppleCredentials;
 const magicLinkEnabled = readBooleanEnv("MAGIC_LINK_ENABLED", false);
 const emailOtpEnabled = readBooleanEnv("EMAIL_OTP_ENABLED", false);
+const passkeyEnabled = readBooleanEnv("PASSKEY_ENABLED", false);
 const emailAuthEnabled = readBooleanEnv("EMAIL_AUTH_ENABLED", true);
 const emailVerificationRequired = readBooleanEnv(
   "EMAIL_VERIFICATION_REQUIRED",
@@ -191,6 +192,9 @@ export const auth = betterAuth({
         attributes: isHttpsAppUrl ? { sameSite: "none", secure: true } : {},
       },
     },
+    ipAddress: {
+      ipAddressHeaders: ["cf-connecting-ip"],
+    },
   },
   appName: "OpenStarter",
   baseURL: appUrl,
@@ -264,7 +268,7 @@ export const auth = betterAuth({
           }),
         ]
       : []),
-    passkey(),
+    ...(passkeyEnabled ? [passkey()] : []),
     twoFactor(),
     ...(anonymousAuthEnabled ? [anonymous()] : []),
     apiKey({

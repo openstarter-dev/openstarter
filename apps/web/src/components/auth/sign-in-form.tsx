@@ -38,6 +38,7 @@ export default function SignInForm({
   const appleEnabled = enabledOAuthProviders.includes("apple");
   const magicLinkEnabled = auth.magicLinkEnabled;
   const emailOtpEnabled = auth.emailOtpEnabled;
+  const passkeyEnabled = auth.passkeyEnabled;
   const passwordResetEnabled = auth.passwordResetEnabled;
   const anonymousEnabled = auth.anonymousEnabled;
   const hasSocial = enabledOAuthProviders.length > 0;
@@ -46,6 +47,7 @@ export default function SignInForm({
     ...(magicLinkEnabled ? (["magic-link"] as const) : []),
     ...(emailOtpEnabled ? (["email-otp"] as const) : []),
   ];
+  const showModeTabs = signInModes.length > 1;
   const [selectedMode, setSelectedMode] = useState<SignInMode>("password");
   const activeMode = signInModes.includes(selectedMode) ? selectedMode : signInModes[0];
 
@@ -102,9 +104,11 @@ export default function SignInForm({
         </div>
       )}
 
-      <div className="mb-4">
-        <PasskeyButton callbackURL={redirectTo} />
-      </div>
+      {passkeyEnabled ? (
+        <div className="mb-4">
+          <PasskeyButton callbackURL={redirectTo} />
+        </div>
+      ) : null}
 
       {hasSocial && signInModes.length > 0 ? (
         <div className="my-4 flex items-center gap-3 text-muted-foreground text-xs">
@@ -120,13 +124,15 @@ export default function SignInForm({
           onValueChange={(value) => setSelectedMode(value as SignInMode)}
           value={activeMode}
         >
-          <TabsList className="w-full">
-            {emailEnabled ? <TabsTrigger value="password">Password</TabsTrigger> : null}
-            {magicLinkEnabled ? <TabsTrigger value="magic-link">Magic link</TabsTrigger> : null}
-            {emailOtpEnabled ? <TabsTrigger value="email-otp">OTP</TabsTrigger> : null}
-          </TabsList>
+          {showModeTabs ? (
+            <TabsList className="w-full">
+              {emailEnabled ? <TabsTrigger value="password">Password</TabsTrigger> : null}
+              {magicLinkEnabled ? <TabsTrigger value="magic-link">Magic link</TabsTrigger> : null}
+              {emailOtpEnabled ? <TabsTrigger value="email-otp">OTP</TabsTrigger> : null}
+            </TabsList>
+          ) : null}
 
-          <TabsContent className="mt-4" value="password">
+          <TabsContent className={showModeTabs ? "mt-4" : undefined} value="password">
             <form
               className="space-y-4"
               onSubmit={(e) => {
@@ -209,7 +215,7 @@ export default function SignInForm({
             </form>
           </TabsContent>
 
-          <TabsContent className="mt-4" value="magic-link">
+          <TabsContent className={showModeTabs ? "mt-4" : undefined} value="magic-link">
             <PasswordlessForm
               callbackURL={redirectTo}
               emailOtpEnabled={emailOtpEnabled}
@@ -218,7 +224,7 @@ export default function SignInForm({
             />
           </TabsContent>
 
-          <TabsContent className="mt-4" value="email-otp">
+          <TabsContent className={showModeTabs ? "mt-4" : undefined} value="email-otp">
             <PasswordlessForm
               callbackURL={redirectTo}
               emailOtpEnabled={emailOtpEnabled}

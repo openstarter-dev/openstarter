@@ -11,6 +11,7 @@ declare global {
     readonly VITE_APPLE_AUTH_ENABLED?: string;
     readonly VITE_MAGIC_LINK_ENABLED?: string;
     readonly VITE_EMAIL_OTP_ENABLED?: string;
+    readonly VITE_PASSKEY_ENABLED?: string;
     readonly VITE_PASSWORD_RESET_ENABLED?: string;
     readonly VITE_EMAIL_VERIFICATION_ENABLED?: string;
     readonly VITE_EMAIL_VERIFICATION_REQUIRED?: string;
@@ -33,6 +34,7 @@ export interface WebAuthConfig {
   appleEnabled: boolean;
   magicLinkEnabled: boolean;
   emailOtpEnabled: boolean;
+  passkeyEnabled: boolean;
   passwordResetEnabled: boolean;
   emailVerificationEnabled: boolean;
   inviteCodeRequired: boolean;
@@ -217,6 +219,10 @@ export function getWebConfig(): WebConfig {
       ),
       emailOtpEnabled: parseBooleanFlag(
         resolveEnv("VITE_EMAIL_OTP_ENABLED", import.meta.env.VITE_EMAIL_OTP_ENABLED),
+        false,
+      ),
+      passkeyEnabled: parseBooleanFlag(
+        resolveEnv("VITE_PASSKEY_ENABLED", import.meta.env.VITE_PASSKEY_ENABLED),
         false,
       ),
       passwordResetEnabled: parseBooleanFlag(
